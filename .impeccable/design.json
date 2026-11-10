@@ -1,0 +1,539 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-10T00:00:00Z",
+  "title": "Design System: paneld",
+  "extensions": {
+    "colorMeta": {
+      "act": {
+        "role": "primary",
+        "displayName": "Patent Blue",
+        "canonical": "oklch(45.8% 0.205 264)",
+        "cssVar": "--act (light)",
+        "tonalRamp": [
+          "#000036",
+          "#000f6e",
+          "#052da2",
+          "#1d4ece",
+          "#3e73f1",
+          "#6699ff",
+          "#9cc3ff",
+          "#e1efff"
+        ]
+      },
+      "act-ink": {
+        "role": "primary",
+        "displayName": "Act Ink",
+        "canonical": "oklch(100% 0 0)",
+        "cssVar": "--act-ink (light); text on the solid button",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#242424",
+          "#404040",
+          "#5d5d5d",
+          "#7d7d7d",
+          "#9e9e9e",
+          "#c4c4c4",
+          "#eeeeee"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Paper",
+        "canonical": "oklch(100% 0 0)",
+        "cssVar": "--paper (light)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#242424",
+          "#404040",
+          "#5d5d5d",
+          "#7d7d7d",
+          "#9e9e9e",
+          "#c4c4c4",
+          "#eeeeee"
+        ]
+      },
+      "paper-2": {
+        "role": "neutral",
+        "displayName": "Paper Tint",
+        "canonical": "oklch(96.4% 0 0)",
+        "cssVar": "--paper-2 (light); inline code only",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#242424",
+          "#404040",
+          "#5d5d5d",
+          "#7d7d7d",
+          "#9e9e9e",
+          "#c4c4c4",
+          "#eeeeee"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "oklch(19.1% 0 0)",
+        "cssVar": "--ink (light)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#242424",
+          "#404040",
+          "#5d5d5d",
+          "#7d7d7d",
+          "#9e9e9e",
+          "#c4c4c4",
+          "#eeeeee"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Graphite",
+        "canonical": "oklch(48.4% 0.008 107)",
+        "cssVar": "--muted (light)",
+        "tonalRamp": [
+          "#0b0b09",
+          "#242421",
+          "#40403c",
+          "#5e5e59",
+          "#7e7e78",
+          "#9f9f9a",
+          "#c4c4c1",
+          "#eeeeed"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Line",
+        "canonical": "oklch(19.1% 0 0)",
+        "cssVar": "--line (light); frames, leaders, section rules",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#242424",
+          "#404040",
+          "#5d5d5d",
+          "#7d7d7d",
+          "#9e9e9e",
+          "#c4c4c4",
+          "#eeeeee"
+        ]
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Quiet Rule",
+        "canonical": "oklch(88.1% 0.007 107)",
+        "cssVar": "--rule (light); rows inside a frame",
+        "tonalRamp": [
+          "#0b0b0a",
+          "#242421",
+          "#40403c",
+          "#5e5e5a",
+          "#7d7d79",
+          "#9f9f9b",
+          "#c4c4c1",
+          "#eeeeed"
+        ]
+      },
+      "mark": {
+        "role": "neutral",
+        "displayName": "Highlight Wash",
+        "canonical": "oklch(94.9% 0.020 267)",
+        "cssVar": "--mark (light); active legend row",
+        "tonalRamp": [
+          "#090b10",
+          "#21242c",
+          "#3b404a",
+          "#595e69",
+          "#787d89",
+          "#9a9ea9",
+          "#c1c4cc",
+          "#edeef1"
+        ]
+      },
+      "blueprint": {
+        "role": "neutral",
+        "displayName": "Blueprint",
+        "canonical": "oklch(34.6% 0.100 258)",
+        "cssVar": "--paper (dark)",
+        "tonalRamp": [
+          "#010a20",
+          "#092348",
+          "#1e3f70",
+          "#385e95",
+          "#597eb6",
+          "#7ea0d3",
+          "#adc6eb",
+          "#e7effc"
+        ]
+      },
+      "blueprint-raised": {
+        "role": "neutral",
+        "displayName": "Blueprint Raised",
+        "canonical": "oklch(39.0% 0.113 259)",
+        "cssVar": "--paper-2 (dark)",
+        "tonalRamp": [
+          "#000923",
+          "#05224d",
+          "#183e76",
+          "#335d9c",
+          "#547ebe",
+          "#7aa0d9",
+          "#aac6f0",
+          "#e6effd"
+        ]
+      },
+      "blueprint-ink": {
+        "role": "neutral",
+        "displayName": "Blueprint Ink",
+        "canonical": "oklch(94.4% 0.026 272)",
+        "cssVar": "--ink (dark)",
+        "tonalRamp": [
+          "#090b11",
+          "#20242e",
+          "#3b3f4d",
+          "#585d6d",
+          "#787d8d",
+          "#999ead",
+          "#c0c4cf",
+          "#edeef2"
+        ]
+      },
+      "blueprint-muted": {
+        "role": "neutral",
+        "displayName": "Blueprint Muted",
+        "canonical": "oklch(80.8% 0.054 266)",
+        "cssVar": "--muted (dark)",
+        "tonalRamp": [
+          "#060b17",
+          "#1b2338",
+          "#333f5b",
+          "#4f5d7d",
+          "#6f7d9d",
+          "#919ebb",
+          "#bac4da",
+          "#ebeef6"
+        ]
+      },
+      "blueprint-line": {
+        "role": "neutral",
+        "displayName": "Blueprint Line",
+        "canonical": "oklch(92.9% 0.034 271)",
+        "cssVar": "--line (dark)",
+        "tonalRamp": [
+          "#080b12",
+          "#1f2331",
+          "#393f51",
+          "#565d71",
+          "#767d91",
+          "#989eb1",
+          "#bfc4d1",
+          "#edeef3"
+        ]
+      },
+      "blueprint-rule": {
+        "role": "neutral",
+        "displayName": "Blueprint Rule",
+        "canonical": "oklch(48.9% 0.101 262)",
+        "cssVar": "--rule (dark)",
+        "tonalRamp": [
+          "#020a20",
+          "#0d2249",
+          "#223e71",
+          "#3d5c96",
+          "#5c7db7",
+          "#819fd4",
+          "#afc5ec",
+          "#e7effc"
+        ]
+      },
+      "blueprint-act": {
+        "role": "primary",
+        "displayName": "Blueprint White",
+        "canonical": "oklch(100% 0 0)",
+        "cssVar": "--act (dark)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#242424",
+          "#404040",
+          "#5d5d5d",
+          "#7d7d7d",
+          "#9e9e9e",
+          "#c4c4c4",
+          "#eeeeee"
+        ]
+      },
+      "blueprint-mark": {
+        "role": "neutral",
+        "displayName": "Blueprint Mark",
+        "canonical": "oklch(41.5% 0.117 258)",
+        "cssVar": "--mark (dark)",
+        "tonalRamp": [
+          "#000924",
+          "#02224e",
+          "#153e78",
+          "#305d9f",
+          "#517ec0",
+          "#77a0dc",
+          "#a8c6f1",
+          "#e5effe"
+        ]
+      },
+      "blueprint-expr": {
+        "role": "syntax",
+        "displayName": "Expression Amber",
+        "canonical": "oklch(90.1% 0.106 85)",
+        "cssVar": "Shiki blueprint theme only; CEL expressions",
+        "tonalRamp": [
+          "#150800",
+          "#361f00",
+          "#583900",
+          "#795700",
+          "#9a782a",
+          "#b89a5b",
+          "#d7c296",
+          "#f5eee0"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Landing headline beside FIG. 1 only."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Docs page title, one per sheet."
+      },
+      "section": {
+        "displayName": "Section",
+        "purpose": "Landing section heads in the heading column."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Prose h3 and install step heads."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "All reading text; docs sheets cap at 68ch."
+      },
+      "lede": {
+        "displayName": "Lede",
+        "purpose": "Muted description under a docs headline."
+      },
+      "numeral": {
+        "displayName": "Reference Numeral",
+        "purpose": "Italic serif numbers that point at parts, claims, steps and index entries."
+      },
+      "figure-label": {
+        "displayName": "Figure Label",
+        "purpose": "FIG. 1, FIG. 2, FIG. 3A in captions and tabs."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Buttons, nav, tabs, table heads, pager."
+      },
+      "running-head": {
+        "displayName": "Running Head",
+        "purpose": "Docs sheet header and sheet count."
+      },
+      "code": {
+        "displayName": "Code",
+        "purpose": "Config and commands."
+      }
+    },
+    "shadows": [],
+    "strokes": [
+      {
+        "name": "rule",
+        "value": "1px solid var(--rule)",
+        "purpose": "Rows inside a framed group."
+      },
+      {
+        "name": "line",
+        "value": "1px solid var(--line)",
+        "purpose": "Frames, section rules, code-block rules, table heads."
+      },
+      {
+        "name": "current",
+        "value": "2px solid var(--act)",
+        "purpose": "Current or active thing: focus ring (3px offset), active part outline, selected thumbnail."
+      },
+      {
+        "name": "plate",
+        "value": "outline: 1px solid var(--line); outline-offset: 6px",
+        "purpose": "Screenshot frame on a figure plate."
+      },
+      {
+        "name": "leader",
+        "value": "1.4px var(--line); active 2.6px var(--act)",
+        "purpose": "FIG. 1 leader curves."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "The one easing for all state transitions and the leader draw."
+      },
+      {
+        "name": "state",
+        "value": "160ms",
+        "purpose": "Button, legend wash colour transitions."
+      },
+      {
+        "name": "plate-colour",
+        "value": "400ms",
+        "purpose": "FIG. 1 screenshot leaving grayscale on hover."
+      },
+      {
+        "name": "leader-draw",
+        "value": "900ms, delay 200ms + 120ms per part, once, stroke-dashoffset",
+        "purpose": "Leader lines draw in on load; static under reduced motion."
+      },
+      {
+        "name": "disclosure",
+        "value": "200ms",
+        "purpose": "Docs index chevron on phones."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "phone",
+        "value": "600px"
+      },
+      {
+        "name": "stack",
+        "value": "900px"
+      },
+      {
+        "name": "hero",
+        "value": "1100px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one decisive action (Download): solid action colour, empties on hover.",
+      "html": "<a class=\"ds-btn\" href=\"#\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>Download v0.1.0</a>",
+      "css": ".ds-btn { display: inline-flex; align-items: center; gap: 10px; padding: 13px 22px; border: 1px solid var(--act, #1747c7); border-radius: 0; background: var(--act, #1747c7); color: var(--act-ink, #fff); font: 600 17px/1.2 var(--sans, 'Archivo Variable', Arial, sans-serif); text-decoration: none; transition: background-color 160ms cubic-bezier(0.16, 1, 0.3, 1), color 160ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-btn svg { width: 18px; height: 18px; flex: none; } .ds-btn:hover { background: transparent; color: var(--act, #1747c7); } .ds-btn:focus-visible { outline: 2px solid var(--act, #1747c7); outline-offset: 3px; }"
+    },
+    {
+      "name": "Line Button",
+      "kind": "button",
+      "refersTo": "button-line",
+      "description": "Secondary action: hairline frame, inverts to ink on hover.",
+      "html": "<a class=\"ds-btn-line\" href=\"#\">Release v0.1.0</a>",
+      "css": ".ds-btn-line { display: inline-flex; align-items: center; padding: 13px 22px; border: 1px solid var(--line, #141414); border-radius: 0; background: transparent; color: var(--ink, #141414); font: 600 17px/1.2 var(--sans, 'Archivo Variable', Arial, sans-serif); text-decoration: none; transition: background-color 160ms cubic-bezier(0.16, 1, 0.3, 1), color 160ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-btn-line:hover { background: var(--ink, #141414); color: var(--paper, #fff); } .ds-btn-line:focus-visible { outline: 2px solid var(--act, #1747c7); outline-offset: 3px; }"
+    },
+    {
+      "name": "Masthead",
+      "kind": "nav",
+      "refersTo": "masthead",
+      "description": "Brand and three section links over one hairline; current section underlined 2px.",
+      "html": "<header class=\"ds-top\"><a class=\"ds-brand\" href=\"#\">paneld</a><nav><a href=\"#\" aria-current=\"page\"><span class=\"ds-no\">1</span> Overview</a><a href=\"#\"><span class=\"ds-no\">2</span> Requirements</a><a href=\"#\"><span class=\"ds-no\">4</span> Config format</a></nav><span class=\"ds-spacer\"></span><a href=\"#\">GitHub</a></header>",
+      "css": ".ds-top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 28px; padding: 22px 0 16px; border-bottom: 1px solid var(--line, #141414); font: 500 16px var(--sans, 'Archivo Variable', Arial, sans-serif); } .ds-top nav { display: flex; gap: 6px 24px; } .ds-top a { color: var(--ink, #141414); text-decoration: none; } .ds-top a:hover { text-decoration: underline; } .ds-top a:focus-visible { outline: 2px solid var(--act, #1747c7); outline-offset: 3px; } .ds-top a[aria-current='page'] { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; } .ds-brand { font-weight: 700; font-size: 19px; letter-spacing: -0.01em; } .ds-spacer { flex: 1; }"
+    },
+    {
+      "name": "Example Tabs",
+      "kind": "nav",
+      "refersTo": "tab",
+      "description": "Unboxed tabs on a quiet rule, each led by its italic FIG. label; selected gets a 2px ink underline.",
+      "html": "<div class=\"ds-tabs\" role=\"tablist\"><button role=\"tab\" aria-selected=\"true\"><span class=\"ds-figno\">FIG. 3A</span> Homelab rack</button><button role=\"tab\" aria-selected=\"false\"><span class=\"ds-figno\">FIG. 3B</span> Smart home</button></div>",
+      "css": ".ds-tabs { display: flex; gap: 0 28px; border-bottom: 1px solid var(--rule, #d8d8d3); } .ds-tabs button { padding: 8px 0 10px; margin-bottom: -1px; border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: none; cursor: pointer; font: 500 17px var(--sans, 'Archivo Variable', Arial, sans-serif); color: var(--muted, #5f5f5a); } .ds-tabs button:hover { color: var(--ink, #141414); } .ds-tabs button:focus-visible { outline: 2px solid var(--act, #1747c7); outline-offset: 3px; } .ds-tabs button[aria-selected='true'] { color: var(--ink, #141414); border-bottom-color: var(--ink, #141414); } .ds-figno { font: italic 600 1em var(--serif, 'Source Serif 4 Variable', Georgia, serif); letter-spacing: 0.02em; margin-right: 6px; }"
+    },
+    {
+      "name": "Legend",
+      "kind": "custom",
+      "refersTo": "legend-entry",
+      "description": "Numbered parts of a figure: italic numeral, mono block name, plain sentence; hover or focus washes the row and turns the numeral blue.",
+      "html": "<ol class=\"ds-legend\"><li tabindex=\"0\"><span class=\"ds-ref\">10</span><span><code>alert pool_degraded</code> A banner while a storage pool is degraded.</span></li><li tabindex=\"0\"><span class=\"ds-ref\">20</span><span><code>source services</code> One tile per service, every 30 seconds.</span></li></ol>",
+      "css": ".ds-legend { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line, #141414); } .ds-legend li { display: grid; grid-template-columns: 2.6em 1fr; gap: 6px; padding: 11px 0; border-bottom: 1px solid var(--rule, #d8d8d3); font: 16px/1.45 var(--serif, 'Source Serif 4 Variable', Georgia, serif); color: var(--ink, #141414); transition: background-color 160ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-legend li:hover, .ds-legend li:focus-visible { background: var(--mark, #e8eefc); } .ds-legend li:focus-visible { outline: 2px solid var(--act, #1747c7); outline-offset: 0; } .ds-ref { font: italic 18px var(--serif, 'Source Serif 4 Variable', Georgia, serif); } .ds-legend li:hover .ds-ref, .ds-legend li:focus-visible .ds-ref { color: var(--act, #1747c7); } .ds-legend code { font: 600 14px var(--mono, 'Source Code Pro Variable', monospace); }"
+    },
+    {
+      "name": "Code Block",
+      "kind": "custom",
+      "refersTo": "code-block",
+      "description": "Config between two hairlines, no fill; syntax in ink, only expressions coloured.",
+      "html": "<pre class=\"ds-code\"><code><b>source</b> <i>cpu_temp</i> {\n    poll    <span class=\"ds-p\">=</span> 30s\n    value   <span class=\"ds-p\">=</span> <span class=\"ds-x\">{{ out / 1000.0 }}</span>\n}</code></pre>",
+      "css": ".ds-code { margin: 0; padding: 16px 0; overflow-x: auto; background: transparent; border-top: 1px solid var(--line, #141414); border-bottom: 1px solid var(--line, #141414); border-radius: 0; font: 14px/1.6 var(--mono, 'Source Code Pro Variable', monospace); color: var(--ink, #141414); } .ds-code b { font-weight: 700; } .ds-code i { font-style: italic; } .ds-p { color: var(--muted, #5f5f5a); } .ds-x { color: #1747c7; } @media (prefers-color-scheme: dark) { .ds-x { color: #ffd98a; } }"
+    },
+    {
+      "name": "Running Head",
+      "kind": "custom",
+      "refersTo": "running-head",
+      "description": "Patent sheet header above every docs page: title left, sheet count right.",
+      "html": "<p class=\"ds-running\"><span>paneld docs / Config format</span><span>Sheet 3 of 14</span></p>",
+      "css": ".ds-running { display: flex; justify-content: space-between; gap: 16px; margin: 0; padding-bottom: 8px; border-bottom: 1px solid var(--rule, #d8d8d3); font: 13px var(--sans, 'Archivo Variable', Arial, sans-serif); letter-spacing: 0.04em; font-variant-numeric: tabular-nums; color: var(--muted, #5f5f5a); }"
+    },
+    {
+      "name": "Docs Index Link",
+      "kind": "nav",
+      "refersTo": "index-link",
+      "description": "Numbered docs index entry; current page ink 600 with its numeral in the action colour.",
+      "html": "<ol class=\"ds-index\"><li><a href=\"#\"><span class=\"ds-no\">1</span><span>Overview</span></a></li><li><a href=\"#\" aria-current=\"page\"><span class=\"ds-no\">2</span><span>Config format</span></a></li></ol>",
+      "css": ".ds-index { list-style: none; margin: 0; padding: 0; font: 15px/1.4 var(--sans, 'Archivo Variable', Arial, sans-serif); } .ds-index a { display: grid; grid-template-columns: 2.4em 1fr; gap: 4px; padding: 5px 0; color: var(--muted, #5f5f5a); text-decoration: none; } .ds-index a:hover { color: var(--ink, #141414); } .ds-index a:focus-visible { outline: 2px solid var(--act, #1747c7); outline-offset: 3px; } .ds-index a[aria-current='page'] { color: var(--ink, #141414); font-weight: 600; } .ds-no { font: italic 15px var(--serif, 'Source Serif 4 Variable', Georgia, serif); } .ds-index a[aria-current='page'] .ds-no { color: var(--act, #1747c7); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Patent Sheet",
+    "overview": "paneld is presented the way an invention is filed: the real screen is drawn as a figure, numbered leader lines point to its parts, and each number is explained by the config block that makes it. The site is a printed sheet, not a web app. Black ink on white paper with 1px hairlines in light; pale lines on a cyanotype blueprint ground in dark, following the system setting. One blue does the acting. Nothing floats, nothing is rounded, nothing is filled to look like a card.\n\nDensity is that of a technical document read at a desk: a firm grotesk for headings and interface, a book serif for reading, italic serif for reference numerals and FIG. labels, mono for config and commands. Sections sit on hairlines in two columns, a heading column and a body column, like the margins of a specification. The only motion is the leader lines drawing in once on load; everything else is state.\n\nThe world is deliberately not playful (a magnet-board direction was rejected for that) and refuses the stock dev-tool hero of a centred headline, an install command and a row of feature cards.",
+    "keyCharacteristics": [
+      "White paper and black ink, or blueprint navy and pale lines; one action colour.",
+      "Hairline frames and rules carry all structure; no shadows, no radii, no card fills.",
+      "Reference numerals (10, 20, 100, 110 ...) and FIG. labels in italic serif tie prose to figures.",
+      "Real product screenshots only, framed with an offset hairline like a drawing plate.",
+      "Leader lines draw in once; hover and focus outline parts in the action colour."
+    ],
+    "rules": [
+      {
+        "name": "The One Action Rule",
+        "body": "Each sheet has one action colour: Patent Blue on paper, white on blueprint. It means \"you can act here\" or \"this is the part being pointed at\". No second accent exists outside syntax.",
+        "section": "colors"
+      },
+      {
+        "name": "The Two Sheets Rule",
+        "body": "Light and dark are the same drawing printed twice, switched only by prefers-color-scheme through the same custom properties. Every new token needs both values.",
+        "section": "colors"
+      },
+      {
+        "name": "The Syntax-Only Amber Rule",
+        "body": "Expression Amber lives inside highlighted code on blueprint and nowhere else: not on links, buttons, borders or text.",
+        "section": "colors"
+      },
+      {
+        "name": "The Italic Numeral Rule",
+        "body": "Every reference number, claim number, step number and FIG. label is set in italic serif. Numbers that point at something are never set in the grotesk.",
+        "section": "typography"
+      },
+      {
+        "name": "The Sans States, Serif Explains Rule",
+        "body": "Headings and interface in Archivo; anything you read as sentences in Source Serif 4. A bold lead-in inside serif prose switches to Archivo 600.",
+        "section": "typography"
+      },
+      {
+        "name": "The Line Weight Rule",
+        "body": "Hierarchy of containment is said with stroke weight and tone only: rule (quiet), line (frame), 2px action (current). Never with a shadow, blur or raised surface.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do set every reference numeral, claim number, step number and FIG. label in italic Source Serif 4.",
+      "Do frame groups with a 1px Line hairline and split their rows with 1px Quiet Rules.",
+      "Do keep code blocks unfilled between top and bottom hairlines, highlighted with the paper / blueprint themes.",
+      "Do give every new colour token a paper value and a blueprint value on the same custom property.",
+      "Do use only real screenshots made by paneld itself (`paneld shot`), framed with a 1px outline offset 6px.",
+      "Do mark the current or active thing with a 2px stroke in the action colour.",
+      "Do keep motion to the one-time leader draw and short state transitions (160ms, cubic-bezier(0.16, 1, 0.3, 1)), all off under reduced motion."
+    ],
+    "donts": [
+      "Don't use box shadows, blurs or raised surfaces for depth.",
+      "Don't round corners anywhere (0px).",
+      "Don't put fills behind code blocks or wrap content in filled cards.",
+      "Don't introduce a second accent; Expression Amber stays inside blueprint syntax.",
+      "Don't build a centred dev-tool hero with an install command and a feature card row.",
+      "Don't use illustrations, stock imagery or generated rasters; the product draws its own figures.",
+      "Don't put playful devices (tilts, stickers, bouncy motion) on the sheet."
+    ]
+  }
+}
