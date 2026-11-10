@@ -8,7 +8,7 @@ series: paneld
 order: 5
 ---
 
-v1 ([ADR 0008](decisions/0008-themes.md)). The required tokens are in [Schema](schema.md).
+v1. The required tokens are in [Schema](schema.md).
 
 ## A theme is a folder
 
@@ -20,8 +20,6 @@ themes/glass/
   images/bg.png
   icons/...         # <name>.png, used with icons = icons
 ```
-
-Details: [ADR 0021](decisions/0021-theme-folders.md).
 
 - **Found by name:** every `themes/<name>/theme.conf` beside the config is read at load and on every reload, and checked with the config, so any of them can be named (`screen:theme`, the night `theme`, `extends`, `theme[name]:key`) or switched to with `paneld ctl theme`. A `theme <name> { }` in the config wins over a folder of that name, and a folder over a shipped theme. A name with none of these: a check error. A theme folder nothing names that has a problem is a warning instead: `paneld check` says so and still passes, and the theme is left out (ctl cannot switch to it).
 - **Shipped:** `light` (the built-in default look) and `dark`, selectable by name with no folder. With no `screen:theme`, the active theme is the config's first `theme`, else `light`.
@@ -79,7 +77,7 @@ theme dim {
 
 ### Cost
 
-Measured on x86 (one core, release build), a page with 12 cards on a 4-column grid, 800x480. The second column is what a page costs when it is built: shown the first time (or after it left the page cache), after a reload or a theme switch. A value change (a poll, a tap) updates the page in place and redraws only the widgets that show it ([ADR 0024](decisions/0024-in-place-updates.md)): a card's text, not the 12 cards and the background behind them:
+Measured on x86 (one core, release build), a page with 12 cards on a 4-column grid, 800x480. The second column is what a page costs when it is built: shown the first time (or after it left the page cache), after a reload or a theme switch. A value change (a poll, a tap) updates the page in place and redraws only the widgets that show it: a card's text, not the 12 cards and the background behind them:
 
 | Page | ms per full redraw | ms per rebuild and redraw |
 | --- | --- | --- |
@@ -125,8 +123,6 @@ A raw value on a node ignores the theme; prefer tokens.
 
 ## Fonts
 
-Details: [ADR 0015](decisions/0015-fonts.md).
-
 - **Built in:** Roboto (the default, also `sans`), Open Sans, Noto Sans, Montserrat and Inter, regular and bold, Latin-1, rendered at any size (6 to 200 px) by LVGL's TinyTTF.
 - **From the theme:** any `.ttf` file of at most 4 MiB, relative to the theme's folder (a theme in the config: the config folder), staying in the folder it is named in (see Symlinks above). An edited file is read again when the config reloads. `bold` does not apply to a file: name the bold file.
 - A font value is `<family> <size> [bold]`: `font = roboto 20`, `font_big = montserrat 32 bold`, `font = fonts/Inter.ttf 18`.
@@ -134,8 +130,6 @@ Details: [ADR 0015](decisions/0015-fonts.md).
 - LVGL's symbol glyphs (icons inside text, the keypad's keys) are not in the TTF files; they come from a bitmap Montserrat of the nearest size, each font's last fallback. Roboto, Open Sans and Noto Sans have no arrows and take them from Montserrat.
 
 ## Motion
-
-Details: [ADR 0023](decisions/0023-motion.md).
 
 - `motion = full | reduced | none`, default `reduced`: fades and value animations, no full-screen slides. The Pi draws in software, so full-screen effects cost CPU.
 - Each animation runs from a lowest level; below it, the change happens at once.
@@ -160,7 +154,7 @@ Details: [ADR 0023](decisions/0023-motion.md).
 
 The Pi 3B+ is about 4 to 6 times slower per frame on this kind of drawing (10 times on gradients and shadows, see above), so a fade costs about 16 to 30 ms of a 33 ms frame there: it fits, with little to spare. On x86 the daemon used 0.5% of a core idle, 10% during a value animation, 13% during a page fade, and 0.5% again from the end of each.
 
-**Frame rate:** `screen:fps` (default 30, [Schema](schema.md) 12) spaces the frames of every animation; `motion` decides which animations run at all (spinners and scrolling text always do). Details: [ADR 0025](decisions/0025-frame-rate.md).
+**Frame rate:** `screen:fps` (default 30, [Schema](schema.md) 12) spaces the frames of every animation; `motion` decides which animations run at all (spinners and scrolling text always do).
 
 | Device | Setting |
 | --- | --- |
@@ -172,6 +166,6 @@ The Pi 3B+ is about 4 to 6 times slower per frame on this kind of drawing (10 ti
 ## Switching
 
 - One theme is active (`screen:theme`). A night theme takes over in the screen's night hours (`screen { night { theme = dim } }`), with its tokens, styles and components.
-- `paneld ctl theme <name>` switches to any theme (the config's, a folder's, `light`, `dark`); `paneld ctl theme` says which is active; `paneld ctl theme --reset` gives it back to the config and the night hours. On the socket ([ADR 0014](decisions/0014-ctl-protocol-state-file.md)): `{"cmd": "theme", "args": {"name": "dark"}}` (no `name`: just the answer), `{"cmd": "theme_reset"}`; the result is the active theme's name, also in `status` as `theme`. Like `set` and `goto`, a ctl theme is not saved: it lasts until `--reset` or a restart, and over a reload while the new config still has it. While it is set, night hours still dim and idle but do not change the theme.
+- `paneld ctl theme <name>` switches to any theme (the config's, a folder's, `light`, `dark`); `paneld ctl theme` says which is active; `paneld ctl theme --reset` gives it back to the config and the night hours. On the socket: `{"cmd": "theme", "args": {"name": "dark"}}` (no `name`: just the answer), `{"cmd": "theme_reset"}`; the result is the active theme's name, also in `status` as `theme`. Like `set` and `goto`, a ctl theme is not saved: it lasts until `--reset` or a restart, and over a reload while the new config still has it. While it is set, night hours still dim and idle but do not change the theme.
 - Every theme is checked with the config; a ctl switch also checks that the theme has every component only themes define that the pages call. A theme or config that fails is not applied; the error is shown.
 - The program ships a `light` and a `dark` theme (`library.conf`, like the shell).

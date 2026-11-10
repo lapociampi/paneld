@@ -84,7 +84,7 @@ source cpu_temp {
 | `history` | duration | none | Keep past values in memory for charts: numbers, bools and text up to 64 bytes (pick one with `value`); at most 2000 |
 | `active` | `always`, `visible` | `always` | `visible`: poll only while a page that reads it (directly, through a component or the shell) is on screen and the screen is awake; back on screen it runs at once if its last run is 5s old. A page that reads `sources` whole or by a computed name (`sources[x]`) reads them all. A source an alert or an action reads always polls |
 | `env { }` | block | | `KEY = value` pairs passed to the command |
-| `cwd` | path | config folder | Working directory ([ADR 0013](decisions/0013-command-runner.md)) |
+| `cwd` | path | config folder | Working directory |
 
 In expressions, `sources.<name>`:
 
@@ -176,7 +176,7 @@ Options:
 | Key | Notes |
 | --- | --- |
 | `min`, `max` | numbers |
-| `pattern` | regex the whole text must match ([ADR 0019](decisions/0019-param-patterns.md)); `paneld check` checks it compiles and that a default matches |
+| `pattern` | regex the whole text must match; `paneld check` checks it compiles and that a default matches |
 | `options` | allowed values (list, expr) |
 | `ask` | `select`, `slider`, `keypad`, `toggle`: if the caller did not pass it, a dialog asks for it (actions only) |
 | `label` | dialog label |
@@ -251,15 +251,13 @@ The theme's `shell` component wraps every page: header, navigation, alert banner
 | `border` | `<width> <color>` | |
 | `shadow` | `none`, `<size> [<color>] [<x> <y>]`, or a theme token holding one | Blur `size` 1 to 32 px, color default `#00000060`, offset -64 to 64 px (right and down positive), e.g. `shadow = 12 #00000080 0 4`, `shadow = shadow` (the theme's). Drawn outside the node: a parent with no padding cuts it off |
 | `color` | color, expr | Foreground: text, icon, line; the value part of an `arc` or `bar` |
-| `font` | font, expr | `<family> <size> [bold]`, e.g. `roboto 20`, `inter 16 bold`, or a theme font token named bare (`font = font_big`). Family: `roboto` (also `sans`), `open_sans`, `noto_sans`, `montserrat`, `inter`, or a `.ttf` path relative to the config folder, or in a theme folder's `theme.conf` to the theme folder (no `bold` then: name the bold file). Size 6 to 200 px. Unset: the theme's `font` ([ADR 0015](decisions/0015-fonts.md)) |
+| `font` | font, expr | `<family> <size> [bold]`, e.g. `roboto 20`, `inter 16 bold`, or a theme font token named bare (`font = font_big`). Family: `roboto` (also `sans`), `open_sans`, `noto_sans`, `montserrat`, `inter`, or a `.ttf` path relative to the config folder, or in a theme folder's `theme.conf` to the theme folder (no `bold` then: name the bold file). Size 6 to 200 px. Unset: the theme's `font` |
 | `visible` | bool, expr | |
 | `enter` | transition, expr | `<fade\|slide\|none> [<duration>]` (duration default `200ms`, at most `2s`): how the node comes in when it shows on a page already on screen (it was hidden or not drawn on the last render), e.g. the shell's alert banner (`enter = {{ theme.banner_transition }}`). Not on a page's first render, after a navigation, a wake, a reload or a theme switch; a redraw during it carries it on. `fade` needs the theme's `motion` at `reduced`, `slide` (down from one own height above) at `full` ([Themes](themes.md#motion)) |
 | `enabled` | bool, expr | Disabled: no input, `:disabled` style |
 | `on_tap`, `on_hold` | action | |
 
 #### 8.1.1 Backgrounds
-
-[ADR 0022](decisions/0022-backgrounds-shadows.md).
 
 | Form | Example | Notes |
 | --- | --- | --- |
@@ -272,7 +270,7 @@ The theme's `shell` component wraps every page: header, navigation, alert banner
 
 An image is decoded once per drawn size and kept (8 MiB of fitted images, the least recently used unshown ones freed first), so a page drawn again every second does not decode it again; it is box filtered down, scaled up by the nearest pixel (ship it at the size it is drawn). A file must be a PNG of at most twice the screen's pixels (800x480 at least) and 1 Mi pixels (the 4 MiB decoded-image cache); a tiled image is kept once whatever the node's size. `paneld check` checks literal values: the gradient syntax and colors, and that an image file exists, stays in its folder, is a PNG and is within that size (the screen from `display` `width` x `height`). A value from an expression that does not parse is logged once and leaves the node as it was.
 
-Cost on the Pi (software rendering): a vertical or horizontal gradient costs about what a color does; an angled or radial one is computed per pixel. A value change redraws only the area of the widgets that show it ([ADR 0024](decisions/0024-in-place-updates.md)), so a background is paid in full on a navigation, a page transition and a wake, and on a poll only under what changed (a gradient card under a label whose text changed: the label's area of it): measured on x86 ([Themes](themes.md#cost)), the Pi is about 10 times slower.
+Cost on the Pi (software rendering): a vertical or horizontal gradient costs about what a color does; an angled or radial one is computed per pixel. A value change redraws only the area of the widgets that show it, so a background is paid in full on a navigation, a page transition and a wake, and on a poll only under what changed (a gradient card under a label whose text changed: the label's area of it): measured on x86 ([Themes](themes.md#cost)), the Pi is about 10 times slower.
 
 ### 8.2 Layout
 
@@ -285,7 +283,7 @@ Layout blocks are transparent and borderless: only a `background`, `border` or t
 | `stack` | | Children on top of each other, placed with `x`, `y`, `anchor` |
 | `scroll` | `direction` (`vertical`, `horizontal`), `snap` (`none`, `start`, `center`), `gap`, `align` | Children laid out as a column or row, scrollable along it. Fills the parent's width and, in a column, the space left, unless `height` or `grow` is set |
 | `slot` | | Inside components only |
-| `repeat <name> in {{ list }} { }` | | Body once per item. Items are told apart by their `id`, else `name`, else position: when the list changes, the items it still has keep their widgets (what the user changed in them, and their motion), new ones are added and the rest removed ([ADR 0024](decisions/0024-in-place-updates.md)). Items with the same `id` are told apart by their order among themselves (logged once) |
+| `repeat <name> in {{ list }} { }` | | Body once per item. Items are told apart by their `id`, else `name`, else position: when the list changes, the items it still has keep their widgets (what the user changed in them, and their motion), new ones are added and the rest removed. Items with the same `id` are told apart by their order among themselves (logged once) |
 
 ### 8.3 Visuals
 
@@ -302,7 +300,7 @@ Layout blocks are transparent and borderless: only a `background`, `border` or t
 | `qr` | `data` (string, expr), `size` |
 | `spinner` | `size` |
 
-Value changes of `arc`, `bar` and `chart` animate over the theme's `value_transition` (eased, from the value shown, also when the page is rebuilt mid-way) when its `motion` is `reduced` or `full`; with `none`, or on the first render after the screen woke, they show the new value at once. A chart whose points moved left (a `history` with new points) keeps its line and grows the new points out of the last one ([ADR 0023](decisions/0023-motion.md)).
+Value changes of `arc`, `bar` and `chart` animate over the theme's `value_transition` (eased, from the value shown, also when the page is rebuilt mid-way) when its `motion` is `reduced` or `full`; with `none`, or on the first render after the screen woke, they show the new value at once. A chart whose points moved left (a `history` with new points) keeps its line and grows the new points out of the last one.
 
 Built-in icons: `home`, `settings`, `power`, `refresh`, `ok`, `close`, `plus`, `minus`, `edit`, `save`, `trash`, `cut`, `copy`, `paste`, `list`, `bars`, `bell`, `warning`, `eye_open`, `eye_close`, `left`, `right`, `up`, `down`, `prev`, `next`, `play`, `pause`, `stop`, `eject`, `shuffle`, `loop`, `audio`, `video`, `volume`, `volume_max`, `mute`, `image`, `file`, `directory`, `drive`, `sd_card`, `usb`, `upload`, `download`, `wifi`, `bluetooth`, `gps`, `call`, `envelope`, `keyboard`, `backspace`, `new_line`, `charge`, `tint`, `battery_full`, `battery_3`, `battery_2`, `battery_1`, `battery_empty`, `bullet` (LVGL's symbol set).
 
@@ -354,11 +352,11 @@ alert pi_hot {
 | `title`, `text`, `link` | string expr | `link` can be shown as a QR code |
 | `action` | action call | Optional button on the alert ("Restart") |
 
-`alerts { }` category: `history = 30d`, `snooze = [1d, 1w]`, `source_down = 2m` (after this long a failing source used by an alert raises `source_down:<name>`, [ADR 0013](decisions/0013-command-runner.md)).
+`alerts { }` category: `history = 30d`, `snooze = [1d, 1w]`, `source_down = 2m` (after this long a failing source used by an alert raises `source_down:<name>`).
 
 In expressions, `alerts`: `active` (list, worst first), `count`, `worst` (severity), `shown` (active and neither acknowledged nor snoozed: what the banner shows), `snooze` (the `alerts:snooze` choices), `history` (resolved alerts, newest first, kept for `alerts:history`, default 30d, at most 200; each with `id`, `severity`, `title`, `text`, `since`, `ended`), `recent` (the newest 10 of `history`), each alert with `id`, `rule`, `severity`, `title`, `text`, `link`, `since` and `snoozed_until` (Unix seconds), `acked`, `snoozed`. `ctl alert fire|resolve` creates the same alerts.
 
-Acknowledge and snooze are the built-in actions `alert_ack { id }` and `alert_snooze { id; for }` ([ADR 0016](decisions/0016-builtin-alert-actions.md)). The shipped page `alerts` lists every alert with both buttons, then the `recent` resolved ones; the shell's banner and alert count open it.
+Acknowledge and snooze are the built-in actions `alert_ack { id }` and `alert_snooze { id; for }`. The shipped page `alerts` lists every alert with both buttons, then the `recent` resolved ones; the shell's banner and alert count open it.
 
 ## 10. Reminders
 
@@ -385,7 +383,7 @@ The alert names `ctl`, `reminder` and `source_down` are reserved for the panel's
 
 ## 11. Themes
 
-See [Themes](themes.md) for styles, components and motion. A theme is a `theme <name> { }` in the config, the file `themes/<name>/theme.conf` beside it (every such folder is read and checked, [ADR 0021](decisions/0021-theme-folders.md)), or a shipped one: `light` (the built-in tokens below) and `dark`; `extends` names a parent the same way. Asset paths written in a theme folder (font files, `icons`, `background_image`, literal `src` in its components) are relative to that folder; a `src` from an expression is relative to the config folder. Tokens every theme must define (directly or through `extends`):
+See [Themes](themes.md) for styles, components and motion. A theme is a `theme <name> { }` in the config, the file `themes/<name>/theme.conf` beside it (every such folder is read and checked), or a shipped one: `light` (the built-in tokens below) and `dark`; `extends` names a parent the same way. Asset paths written in a theme folder (font files, `icons`, `background_image`, literal `src` in its components) are relative to that folder; a `src` from an expression is relative to the config folder. Tokens every theme must define (directly or through `extends`):
 
 | Group | Tokens |
 | --- | --- |
@@ -418,7 +416,7 @@ screen {
 | `theme` | theme name | Active theme; default: the config's first `theme`, else the shipped `light`. `paneld ctl theme` overrides it until reset or restart |
 | `idle` | duration | Turn off after no touch |
 | `brightness` | 0..100 | Passed to `dim` as `level` |
-| `fps` | 1..60 | Default `30`. Frames a second while something changes on screen (a frame every `1000 / fps` ms, rounded); animations step at the same rate. Nothing is drawn while nothing changes, at any rate. What a touch or a change shows can wait up to one frame (`1000 / fps` ms); on the device a touch is still read as it arrives, at any rate (the SDL mouse on a desktop is read every 33 ms, whatever `fps` is). Applied at start, on reload and when the night hours start or end; `ctl status` reports `fps`, `refresh_ms` and `anim_ms`. Why: [ADR 0025](decisions/0025-frame-rate.md) |
+| `fps` | 1..60 | Default `30`. Frames a second while something changes on screen (a frame every `1000 / fps` ms, rounded); animations step at the same rate. Nothing is drawn while nothing changes, at any rate. What a touch or a change shows can wait up to one frame (`1000 / fps` ms); on the device a touch is still read as it arrives, at any rate (the SDL mouse on a desktop is read every 33 ms, whatever `fps` is). Applied at start, on reload and when the night hours start or end; `ctl status` reports `fps`, `refresh_ms` and `anim_ms`. |
 | `on`, `off`, `dim` | command | Backlight control |
 | `wake_on` | severities | Default `[critical]` |
 | `first_tap` | `wake`, `act` | Default `wake`: the tap that wakes the screen does nothing else |
@@ -447,7 +445,7 @@ Each one that does not open is followed by the next in this list. A `backend` or
 
 The default touchscreen is the first device in `/proc/bus/input/devices` with absolute X/Y (`ABS_X`/`ABS_Y` or `ABS_MT_POSITION_X`/`_Y`) and `BTN_TOUCH`, not a touchpad (`INPUT_PROP_POINTER`); one marked as on the screen (`INPUT_PROP_DIRECT`) wins. Mice and keyboards never match. It is looked for once, at start: a touchscreen plugged in later needs a restart, and one that goes away is dropped.
 
-Rotation: `fbdev` rotates each drawn area in LVGL's driver; `drm` always draws into one extra upright buffer in ordinary memory (width x height x 4 bytes, 1.5 MB at 800x480; [ADR 0012](decisions/0012-display-input.md)) and on each frame copies the areas that changed in this frame and in the frame before (the panel's two buffers take turns, so each is two frames behind) into the panel's buffer, turned when `rotation` is set, up to 8 areas per frame (more are joined into the nearest), never one box around far-apart changes. Touch coordinates are the panel's, as the controller reports them, and LVGL turns them with the picture, so a touch controller mounted the same way as the panel needs no setting. `paneld shot --rotation 90` renders what the panel gets.
+Rotation: `fbdev` rotates each drawn area in LVGL's driver; `drm` always draws into one extra upright buffer in ordinary memory (width x height x 4 bytes, 1.5 MB at 800x480) and on each frame copies the areas that changed in this frame and in the frame before (the panel's two buffers take turns, so each is two frames behind) into the panel's buffer, turned when `rotation` is set, up to 8 areas per frame (more are joined into the nearest), never one box around far-apart changes. Touch coordinates are the panel's, as the controller reports them, and LVGL turns them with the picture, so a touch controller mounted the same way as the panel needs no setting. `paneld shot --rotation 90` renders what the panel gets.
 
 ## 14. Security
 
@@ -476,7 +474,7 @@ Rotation: `fbdev` rotates each drawn area in LVGL's driver; `drm` always draws i
 | `socket` | path | `/run/paneld/ctl.sock` |
 | `shell` | path | none: `run` never uses one unless written |
 
-A page left is kept, hidden, with its objects ([ADR 0024](decisions/0024-in-place-updates.md)); going back to it updates it with what changed meanwhile instead of building it again, and it comes back as it was left (scroll position, digits typed into a keypad). Least recently shown pages go first, and those holding background images when the image cache (8 MiB) is full. A reload and a theme switch drop them all.
+A page left is kept, hidden, with its objects; going back to it updates it with what changed meanwhile instead of building it again, and it comes back as it was left (scroll position, digits typed into a keypad). Least recently shown pages go first, and those holding background images when the image cache (8 MiB) is full. A reload and a theme switch drop them all.
 
 ## 16. Expression environment
 
@@ -525,7 +523,7 @@ Redraws: a page whose expressions (its own, its components' and the shell's) rea
 | `sources.x.age` | on the same steps, counted from `x`'s `at` |
 | `now.second`, `now.unix`, or `now` whole (`size(now)`, `now[k]`) | every second |
 
-While the screen sleeps nothing is redrawn; it is drawn as it is on waking. While the user is in the middle of something on the page shown (a finger down: a press, a slider or roller dragged; or a dropdown's list open), what changes (the clock, a new source value) is still shown, except on what the finger holds, what is under it and around it, and the `repeat` item it is in (a finger on a `scroll`'s or the page's background holds nothing of it), and except a change of structure (`repeat` items coming or going, a widget built again): those wait until it ends, then follow at once; a navigation goes ahead. If what changes moves what the finger holds or hides it, the press is cancelled: lifting the finger taps nothing. A change redraws only the widgets that show it, and only where they are ([ADR 0024](decisions/0024-in-place-updates.md)): a seconds clock costs one text redrawn each second (about 1.1 ms a tick on the Pi 3B+), and keeps the loop waking each second. What a widget reads is told apart by field: widgets showing `alerts.count` are not touched when an alert is acknowledged or snoozed (`active` and `shown` change), those showing a remote member (`dev.temp`) not when another member of it polls. Prefer `now.time` unless the seconds matter. `ago(t)` counts from `now.unix` (`ago(now.unix)` is `just now`); a page with `ago()` costs one redraw per change of a text it shows, no more.
+While the screen sleeps nothing is redrawn; it is drawn as it is on waking. While the user is in the middle of something on the page shown (a finger down: a press, a slider or roller dragged; or a dropdown's list open), what changes (the clock, a new source value) is still shown, except on what the finger holds, what is under it and around it, and the `repeat` item it is in (a finger on a `scroll`'s or the page's background holds nothing of it), and except a change of structure (`repeat` items coming or going, a widget built again): those wait until it ends, then follow at once; a navigation goes ahead. If what changes moves what the finger holds or hides it, the press is cancelled: lifting the finger taps nothing. A change redraws only the widgets that show it, and only where they are: a seconds clock costs one text redrawn each second (about 1.1 ms a tick on the Pi 3B+), and keeps the loop waking each second. What a widget reads is told apart by field: widgets showing `alerts.count` are not touched when an alert is acknowledged or snoozed (`active` and `shown` change), those showing a remote member (`dev.temp`) not when another member of it polls. Prefer `now.time` unless the seconds matter. `ago(t)` counts from `now.unix` (`ago(now.unix)` is `just now`); a page with `ago()` costs one redraw per change of a text it shows, no more.
 
 Functions (`paneld check` refuses any other name, or a wrong number of arguments):
 
@@ -547,7 +545,7 @@ Methods: `l.all(x, p)`, `l.exists(x, p)`, `l.exists_one(x, p)`, `l.filter(x, p)`
 
 ## 17. Remotes
 
-A machine or service described once: how to reach it and what it exposes ([ADR 0018](decisions/0018-remotes.md), which has the exact commands).
+A machine or service described once: how to reach it and what it exposes.
 
 ```
 # remotes/linux.conf

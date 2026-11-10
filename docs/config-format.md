@@ -2,13 +2,13 @@
 title: "Config format"
 description: "The hypr-style syntax of paneld config files."
 date: 2026-10-29
-updated: 2026-11-06
+updated: 2026-11-10
 tags: [paneld, config]
 series: paneld
 order: 3
 ---
 
-v1. A hypr-style format ([ADR 0006](decisions/0006-config-format.md)), inspired by hyprlang, Hyprland's classic config language. What goes in it (every section, building block and property) is in [Schema](schema.md).
+v1. A hypr-style format, inspired by hyprlang, Hyprland's classic config language. What goes in it (every section, building block and property) is in [Schema](schema.md).
 
 ## Example
 
@@ -110,7 +110,7 @@ page home {
 
 ## Expressions
 
-- `{{ ... }}` holds a CEL expression ([ADR 0004](decisions/0004-cel.md)).
+- `{{ ... }}` holds a CEL expression.
 - A value that is only one expression keeps the expression's type (number, bool, color, list): `value = {{ sources.cpu_temp.value }}`.
 - An expression mixed with text makes a string: `label = CPU {{ round(x, 1) }} C`.
 - `\{{` is a literal `{{`.
@@ -143,12 +143,12 @@ page home {
 
 - `repeat <name> in {{ list }} { ... }` repeats its body once per item, with the item as `<name>`.
 - `visible = {{ bool }}` on any node shows or hides it.
-- These are the only control flow ([ADR 0003](decisions/0003-ui-model.md)).
+- These are the only control flow.
 
 ## Errors
 
 - Every error has file, line and column, from the parser, the schema check and the CEL compiler alike.
-- `paneld check [--config <path>]` checks a config without running it ([ADR 0007](decisions/0007-ctl.md)).
+- `paneld check [--config <path>]` checks a config without running it.
 - On reload, an invalid config is rejected as a whole: the last good one stays on screen with an error banner.
 - If no valid config has ever loaded, a built-in error page shows the error and the config path.
 
