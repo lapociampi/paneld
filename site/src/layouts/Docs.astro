@@ -1,0 +1,21 @@
+---
+import Base from './Base.astro';
+import { allDocs } from '../lib/docs';
+
+interface Props {
+  title: string;
+  description: string;
+  current: string;
+}
+
+const { title, description, current } = Astro.props;
+const docs = await allDocs();
+const sheet = docs.findIndex((d) => d.id === current) + 1;
+---
+
+<Base title={title} description={description} current={current}>
+  <main id="main" class="sheet">
+    <p class="running" aria-hidden="true"><span>paneld docs / {current === 'index' ? 'Overview' : title}</span><span>Sheet {sheet} of {docs.length}</span></p>
+    <slot />
+  </main>
+</Base>

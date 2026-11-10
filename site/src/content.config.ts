@@ -6,8 +6,9 @@ import { docId } from './lib/id';
 const docs = defineCollection({
   loader: glob({
     base: '../docs',
-    // README.md files only exist for GitHub's folder view.
-    pattern: ['**/*.md', '!**/README.md'],
+    // README.md files only exist for GitHub's folder view. The design
+    // records (decisions/, open-questions.md) stay on GitHub only.
+    pattern: ['**/*.md', '!**/README.md', '!decisions/**', '!open-questions.md'],
     generateId: ({ entry }) => docId(entry),
   }),
   schema: z.object({
