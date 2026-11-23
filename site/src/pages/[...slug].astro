@@ -1,11 +1,11 @@
 ---
-import Base from '../layouts/Base.astro';
-import { allDocs, docUrl, formatDate, rewriteLinks, type Doc } from '../lib/docs';
+import Docs from '../layouts/Docs.astro';
+import { allDocs, docUrl, dropRecords, formatDate, rewriteLinks, type Doc } from '../lib/docs';
 
 export async function getStaticPaths() {
   const docs = await allDocs();
   return docs.map((doc, i) => ({
-    params: { slug: doc.id === 'index' ? undefined : doc.id },
+    params: { slug: doc.id === 'index' ? 'docs' : doc.id },
     props: { doc, prev: docs[i - 1], next: docs[i + 1] },
   }));
 }
@@ -18,13 +18,13 @@ interface Props {
 
 const { doc, prev, next } = Astro.props;
 const { title, description, date, updated, tags } = doc.data;
-const html = rewriteLinks(doc.rendered?.html ?? '', doc);
+const html = rewriteLinks(dropRecords(doc.rendered?.html ?? ''), doc);
 ---
 
-<Base title={title} description={description} current={doc.id}>
+<Docs title={title} description={description} current={doc.id}>
   <article>
     <header class="post-head">
-      <h1>{title}</h1>
+      <h1>{doc.id === 'index' ? 'paneld docs' : title}</h1>
       <p class="lede">{description}</p>
       <p class="meta">
         <time datetime={formatDate(date)}>{formatDate(date)}</time>
@@ -38,4 +38,4 @@ const html = rewriteLinks(doc.rendered?.html ?? '', doc);
       {next && <a class="next" href={docUrl(next.id)}><small>Next</small>{next.data.title}</a>}
     </footer>
   </article>
-</Base>
+</Docs>

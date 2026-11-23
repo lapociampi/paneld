@@ -10,6 +10,9 @@
   },
   "dependencies": {
     "@astrojs/markdown-satteri": "0.3.7",
+    "@fontsource-variable/archivo": "5.2.8",
+    "@fontsource-variable/source-code-pro": "5.2.7",
+    "@fontsource-variable/source-serif-4": "5.2.9",
     "astro": "7.2.4"
   }
 }
