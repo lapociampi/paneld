@@ -2,6 +2,8 @@
 
 **A fast, tiny touch panel you set up with plain config files.**
 
+Website, use cases and docs: [lapociampi.github.io/paneld](https://lapociampi.github.io/paneld/)
+
 paneld is a native touch UI that shows live values and runs commands when you tap. It starts in a blink, answers taps at once and needs only a few megabytes of memory and a fraction of a CPU core, so it runs comfortably on small boards like a Raspberry Pi. It is not a kiosk app wrapping a web page: there is no browser and nothing to install beside one binary.
 
 Everything specific lives in short, readable config files: the pages and how they look, where every number comes from, what every button does, what counts as an alert. paneld knows no service by itself: each integration is a command (`curl`, `ssh`, a script), so it works with anything you can reach from a shell.

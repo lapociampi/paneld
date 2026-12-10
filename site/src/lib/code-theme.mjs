@@ -18,5 +18,5 @@ const theme = (name, type, c) => ({
   ],
 });
 
-export const dayTheme = theme('paneld-day', 'light', { bg: '#fbece6', fg: '#17301f', muted: '#5b6a5f', key: '#2f5a3c', name: '#17301f', expr: '#b0361a' });
+export const dayTheme = theme('paneld-day', 'light', { bg: '#fbece6', fg: '#17301f', muted: '#526157', key: '#2f5a3c', name: '#17301f', expr: '#b0361a' });
 export const nightTheme = theme('paneld-night', 'dark', { bg: '#183024', fg: '#edf3ee', muted: '#a3b5a8', key: '#bfe0c8', name: '#edf3ee', expr: '#ffa58a' });

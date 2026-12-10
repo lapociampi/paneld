@@ -1,9 +1,9 @@
 ---
-import { Image } from 'astro:assets';
+import { getImage, Image } from 'astro:assets';
 import { Code } from 'astro:components';
 import Base from '../layouts/Base.astro';
-import { docUrl } from '../lib/docs';
-import { examplesUrl, paneld, releases, version } from '../lib/site';
+import { docUrl, homeUrl } from '../lib/docs';
+import { examplesUrl, paneld, releases, repo, version } from '../lib/site';
 import { dayTheme, nightTheme } from '../lib/code-theme.mjs';
 
 // Renders of the three builds (Blender, Cycles): the screens on them
@@ -14,30 +14,37 @@ import wallRender from '../../../docs/images/render-wall.png';
 import homelabShot from '../../../docs/images/homelab-overview.png';
 import deckShot from '../../../docs/images/stream-deck-live.png';
 import homeShot from '../../../docs/images/smart-home-home.png';
+import homelabConf from '../../../examples/homelab/paneld.conf?raw';
+import deckConf from '../../../examples/stream-deck/paneld.conf?raw';
+import homeConf from '../../../examples/smart-home/paneld.conf?raw';
 
 const themes = { light: dayTheme, dark: nightTheme };
+const tryUrl = `${repo}#try-it-on-a-pc`;
+// One set of widths for a render wherever it shows, so the browser
+// fetches each size once.
+const renderWidths = [640, 960, 1400];
 
-// Each usecase: a build, the example config behind it, its blocks
-// (blocks of that config, with the lines of the excerpt they sit on)
-// and the setup. Excerpts are copied from the example files.
+// Each use case: a build, the example config behind it, the blocks of
+// that config it is made of, and the setup. The excerpt is copied from
+// the example file; the build fails if a line of it is not there, in
+// order, so the page never drifts from the file.
 const cases = [
   {
-    id: 'rack', example: 'homelab', name: 'The mini rack',
+    id: 'rack', example: 'homelab', conf: homelabConf, name: 'The mini rack', title: 'The mini rack: a homelab status panel',
     render: rackRender, renderAlt: 'A small black 3D-printed 10 inch rack on an oak desk: two network switches, a 5 inch screen showing paneld\'s homelab overview, a patch panel and a vent',
     shot: homelabShot, shotAlt: 'The homelab overview screen: service tiles, host stats and three buttons',
     intro: 'A 10 inch rack on your desk, with a 5 inch screen in the top shelf. It shows every service, virtual machine and disk at a glance, and the red button reboots the router once you type the PIN.',
-    reqs: 'one 800 x 480 screen in a 10 inch rack',
+    hw: 'one 800 x 480 screen in a 10 inch rack',
     blocks: [
-      { lines: [1, 5], name: 'source services', text: 'the list of your services, read every 30 seconds' },
-      { lines: [7, 11], name: 'source pools', text: 'the health of your disk pools, read every 5 minutes' },
-      { lines: [13, 20], name: 'action reboot_router', text: 'a button that asks for the PIN, then asks again, then runs' },
-      { lines: [22, 26], name: 'alert pool_degraded', text: 'a banner on every page while a disk pool is unhealthy' },
+      { head: 'source services', text: 'the list of your services, read every 30 seconds' },
+      { head: 'source pools', text: 'the health of your disk pools, read every 5 minutes' },
+      { head: 'action reboot_router', text: 'a button that asks for the PIN, then asks again, then runs' },
+      { head: 'alert pool_degraded', text: 'a banner on every page while any pool is not ONLINE, naming it' },
     ],
     setup: [
-      'Download paneld and unpack it with the examples.',
-      'Run it on your computer with the demo data: <code>paneld -c examples/homelab/paneld.conf</code>',
-      'Swap each demo command for the real one written above it in the file: curl to Proxmox, ssh to the NAS.',
-      'Copy the folder to the Pi and start the service.',
+      'Run it with demo data from the paneld folder: <code>cargo run --release -- -c examples/homelab/paneld.conf</code>. The demo PIN is 1234.',
+      'Swap each demo command for the real one written above it in the file: curl to Proxmox, zpool for the pools, ssh to the router.',
+      'Copy the whole folder to the Pi, as in <a href="#install">Put it on a Pi</a>.',
     ],
     code: `source services {
     poll  = 30s
@@ -64,22 +71,23 @@ alert pool_degraded {
     when     = {{ sources.pools.value.exists(p, p.health != 'ONLINE') }}
     severity = critical
     title    = A pool is degraded
+    text     = {{ sources.pools.value.filter(p, p.health != 'ONLINE').map(p, p.name).join(', ') }} needs attention
 }`,
     credit: true,
   },
   {
-    id: 'deck', example: 'stream-deck', name: 'The stream deck',
+    id: 'deck', example: 'stream-deck', conf: deckConf, name: 'The stream deck', title: 'The stream deck: a DIY controller for OBS',
     render: deckRender, renderAlt: 'A self-built stream deck on a leather desk pad next to a keyboard: an angled charcoal box with a 7 inch screen showing paneld\'s scenes, go-live button and bitrate chart',
     shot: deckShot, shotAlt: 'The stream deck Live page: scene tiles, the end stream button and a bitrate chart',
     intro: 'A box beside your streaming PC. Switch scenes, go live, start recording and watch the bitrate, on a touch screen of its own, with no browser in between.',
-    reqs: 'one 7 inch screen next to the streaming PC',
+    hw: 'one 7 inch screen next to the streaming PC',
     blocks: [
-      { lines: [1, 5], name: 'source stats', text: 'the stream\'s numbers, read every 2 seconds' },
-      { lines: [7, 15], name: 'action stream_toggle', text: 'the go-live button, which asks first' },
-      { lines: [17, 22], name: 'alert frames_dropping', text: 'a warning when frames drop for 6 seconds' },
+      { head: 'source stats', text: 'the stream\'s numbers, read every 2 seconds' },
+      { head: 'action stream_toggle', text: 'the go-live button, which asks first' },
+      { head: 'alert frames_dropping', text: 'a warning when frames drop for 6 seconds' },
     ],
     setup: [
-      'Run it with the demo data: <code>paneld -c examples/stream-deck/paneld.conf</code>',
+      'Run it with demo data from the paneld folder: <code>cargo run --release -- -c examples/stream-deck/paneld.conf</code>',
       'Turn on OBS\'s WebSocket server (Tools, WebSocket Server Settings).',
       'Swap each demo command for the OBS one written above it, such as <code>obs-cmd recording toggle</code>.',
     ],
@@ -104,21 +112,22 @@ alert frames_dropping {
     for      = 6s
     severity = warning
     title    = Frames dropping
+    text     = {{ sources.stats.ok ? string(sources.stats.value.dropped) + '% in the last seconds' : '' }}
 }`,
   },
   {
-    id: 'wall', example: 'smart-home', name: 'The wall panel',
+    id: 'wall', example: 'smart-home', conf: homeConf, name: 'The wall panel', title: 'The wall panel: a Home Assistant touch panel',
     render: wallRender, renderAlt: 'A white wall panel with a thin brass border on a painted plaster wall, its screen showing paneld\'s smart home page: weather, inside temperature and scene buttons',
     shot: homeShot, shotAlt: 'The smart home page: weather, inside temperature and scene buttons',
     intro: 'A panel by the door for the whole house: the weather, lights, heating and scenes, talking to Home Assistant. One tap on Evening sets every room.',
-    reqs: 'one 7 inch screen on the wall',
+    hw: 'one 7 inch screen on the wall',
     blocks: [
-      { lines: [1, 5], name: 'source weather', text: 'the forecast, read every 15 minutes' },
-      { lines: [7, 15], name: 'action scene', text: 'one tap sets the lights of every room' },
-      { lines: [17, 24], name: 'slider', text: 'the living room\'s brightness, under your finger' },
+      { head: 'source weather', text: 'the forecast, read every 15 minutes' },
+      { head: 'action scene', text: 'one tap sets the lights of every room' },
+      { head: 'slider', text: 'the living room\'s brightness, under your finger' },
     ],
     setup: [
-      'Run it with the demo data: <code>paneld -c examples/smart-home/paneld.conf</code>',
+      'Run it with demo data from the paneld folder: <code>cargo run --release -- -c examples/smart-home/paneld.conf</code>',
       'Set <code>HA_TOKEN</code> and point the <code>ha</code> remote\'s <code>url</code> at your Home Assistant.',
       'Swap the demo lines for the real ones written above them.',
     ],
@@ -134,6 +143,10 @@ action scene {
         scene    = {{ name }}
         living   = {{ name != 'Away' && name != 'Night' }}
         kitchen  = {{ name == 'Morning' || name == 'Evening' }}
+        bedroom  = {{ name == 'Night' }}
+        office   = {{ name == 'Morning' }}
+        living_lvl = {{ name == 'Movie' ? 20 : 70 }}
+        bedroom_lvl = {{ name == 'Night' ? 10 : 40 }}
     }
     done = {{ name }}
 }
@@ -148,6 +161,25 @@ slider {
 }`,
   },
 ];
+
+// Check each excerpt against its file, and find where each block sits
+// in the excerpt: from its head line to the next `}` at column 0.
+for (const c of cases) {
+  const file = c.conf.split('\n').map((l) => l.trim());
+  let at = 0;
+  for (const line of c.code.split('\n').map((l) => l.trim()).filter(Boolean)) {
+    const found = file.indexOf(line, at);
+    if (found < 0) throw new Error(`examples/${c.example}/paneld.conf has no line "${line}" (or not in this order)`);
+    at = found + 1;
+  }
+}
+const lines = (code: string, head: string) => {
+  const all = code.split('\n');
+  const from = all.findIndex((l) => l.startsWith(`${head} {`));
+  if (from < 0) throw new Error(`no block "${head}" in an excerpt`);
+  const to = all.findIndex((l, i) => i > from && l === '}');
+  return [from + 1, to + 1];
+};
 
 // The four kinds of block that make most configs.
 const basics = [
@@ -181,32 +213,51 @@ const basics = [
 }` },
 ];
 
-// Measured on a Raspberry Pi 3B+.
+// Measured on a Raspberry Pi 3B+, as in the README.
 const label = [
   ['Program size', '3.5 MB', 'one file, fonts and icons included'],
-  ['Memory', '5.8 MB', 'with six live sources'],
+  ['Memory', '5.8 MB', 'resident, with six live sources polling'],
   ['CPU', '0.2%', 'of one core, over 10 minutes'],
   ['Start', '0.1 s', 'from launch to the first screen'],
   ['Full redraw', '7 ms', 'of an 800 x 480 screen'],
-  ['Touch', '5 ms', 'from finger to visible feedback'],
+  ['Touch', '5 ms', 'from a touch reaching paneld to visible feedback'],
+];
+
+// Structured data for search engines: the site and the program.
+const home = new URL(homeUrl(), Astro.site).href;
+const shots = await Promise.all(cases.map(async (c) => new URL((await getImage({ src: c.render, width: 1400, format: 'jpg', quality: 82 })).src, Astro.site).href));
+const jsonld = [
+  { '@context': 'https://schema.org', '@type': 'WebSite', '@id': `${home}#website`, url: home, name: 'paneld', inLanguage: 'en' },
+  {
+    '@context': 'https://schema.org', '@type': 'SoftwareApplication', '@id': `${home}#app`, name: 'paneld', url: home,
+    description: 'A fast, tiny touch panel you set up with plain config files.',
+    applicationCategory: 'UtilitiesApplication', operatingSystem: 'Linux (arm64, x86_64)', softwareVersion: version,
+    downloadUrl: releases, installUrl: new URL(docUrl('deploy'), Astro.site).href, license: 'https://opensource.org/licenses/MIT',
+    isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    storageRequirements: '3.5 MB', memoryRequirements: 'about 6 MB', screenshot: shots, sameAs: [repo],
+  },
+  {
+    '@context': 'https://schema.org', '@type': 'SoftwareSourceCode', codeRepository: repo, programmingLanguage: ['Rust', 'C'],
+    runtimePlatform: 'Linux', license: 'https://opensource.org/licenses/MIT', targetProduct: { '@id': `${home}#app` },
+  },
 ];
 ---
 
-<Base title="Touch panels from plain text" description="paneld is a fast, tiny touch panel for a Raspberry Pi or any Linux PC: pages, live values and buttons that run commands, all set up in short readable text files." current="home">
+<Base title="Raspberry Pi touch panels from plain text" description="paneld is a tiny touch panel for a Raspberry Pi or Linux PC: live values and buttons that run commands, set up in short, readable text files." current="home" jsonld={jsonld}>
   <main id="main">
     <section class="chapter" aria-labelledby="hero-title">
       <div class="chapter-in hero">
         <div class="hero-copy">
           <h1 id="hero-title">Touch panels, from plain text.</h1>
-          <p class="sub">paneld draws a touch screen and runs your commands when you tap. You describe each panel in a short text file: what to show, where the numbers come from, what each button does.</p>
+          <p class="sub">paneld draws a touch screen on a Raspberry Pi or any Linux PC and runs your commands when you tap. You describe each panel in a short text file: what to show, where the numbers come from, what each button does.</p>
           <div class="cta">
             <a class="btn" href={releases}>
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg>
               Download v{version}
             </a>
-            <a class="to-cases" href="#cases">See the use cases</a>
+            <a class="to-cases" href="#use-cases">See the use cases</a>
           </div>
-          <p class="fine">For Linux on arm64 and x86_64. Free and open source.</p>
+          <p class="fine">For Linux on 64-bit ARM (arm64) and PCs (x86_64). Free and open source.</p>
         </div>
         <aside class="reqs" aria-labelledby="reqs-title">
           <h2 id="reqs-title">What it takes</h2>
@@ -222,7 +273,7 @@ const label = [
     <section class="gallery" aria-label="Three use cases">
       {cases.map((r, i) => (
         <a class="tile" href={`#${r.id}`} style={`--i: ${i}`}>
-          <Image src={r.render} alt={r.renderAlt} widths={[480, 800, 1200]} sizes="(max-width: 760px) 100vw, 34vw" quality={82} loading="eager" />
+          <Image src={r.render} alt="" widths={renderWidths} sizes="(max-width: 760px) 78vw, 34vw" quality={85} loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : 'auto'} />
           <span class="tile-name">{r.name}</span>
         </a>
       ))}
@@ -231,40 +282,46 @@ const label = [
     <section class="cases" id="use-cases" aria-labelledby="cases-title">
       <header class="section-head">
         <h2 id="cases-title">Three use cases to start from</h2>
-        <p>Each one is an example that ships with paneld. It runs on your computer with demo data, so you can try it before you build anything.</p>
+        <p>Each one is an example config in the paneld repo, made of the <a href="#basics">four kinds of block</a>: <code>source</code>, <code>page</code>, <code>action</code> and <code>alert</code>. Try any of them on your computer with demo data before you build anything (you need Rust and SDL2, see <a href={tryUrl}>Try it on a PC</a>):</p>
+        <pre class="cmd"><code>{`git clone --recursive https://github.com/lapociampi/paneld
+cd paneld
+cargo run --release -- -c examples/homelab/paneld.conf`}</code></pre>
       </header>
 
       {cases.map((r, i) => (
         <article class:list={['usecase', { flip: i % 2 === 1 }]} id={r.id} aria-labelledby={`${r.id}-title`}>
           <div class="left">
-          <figure class="photo">
-            <Image src={r.render} alt={r.renderAlt} widths={[640, 960, 1400]} sizes="(max-width: 960px) 100vw, 58vw" quality={85} />
-            {r.credit && (
-              <figcaption class="credit">
-                Rack: <a href="https://makerworld.com/en/models/1464819">Lab Rax by Michael Klements</a> on MakerWorld. A render, shown for example purposes only.
-              </figcaption>
-            )}
-            {!r.credit && <figcaption class="credit">A render of a build; the screen shows paneld's own example.</figcaption>}
-          </figure>
-          <div class="cfg" id={`code-${r.id}`}>
-            <p class="cfg-label">From <code>examples/{r.example}/paneld.conf</code>. Point at a block to find it here.</p>
-            <Code code={r.code} lang={paneld} themes={themes} defaultColor={false} />
-            <figure class="onscreen">
-              <Image src={r.shot} alt={r.shotAlt} width={400} quality={85} />
-              <figcaption>On the screen</figcaption>
+            <figure class="photo">
+              <Image src={r.render} alt={r.renderAlt} widths={renderWidths} sizes="(max-width: 960px) 100vw, 58vw" quality={85} />
+              {r.credit && (
+                <figcaption class="credit">
+                  Rack: <a href="https://makerworld.com/en/models/1464819">Lab Rax by Michael Klements</a> on MakerWorld. A render, shown for example purposes only.
+                </figcaption>
+              )}
+              {!r.credit && <figcaption class="credit">A render of a build; the screen shows paneld's own example.</figcaption>}
             </figure>
-          </div>
+            <div class="cfg" id={`code-${r.id}`}>
+              <p class="cfg-label">From <code>examples/{r.example}/paneld.conf</code>. Tap or point at a block to find it here.</p>
+              <Code code={r.code} lang={paneld} themes={themes} defaultColor={false} />
+              <figure class="onscreen">
+                <Image src={r.shot} alt={r.shotAlt} width={400} densities={[1, 2]} quality={85} />
+                <figcaption>On the screen</figcaption>
+              </figure>
+            </div>
           </div>
           <div class="card">
-            <h3 id={`${r.id}-title`}>{r.name}</h3>
+            <h3 id={`${r.id}-title`}>{r.title}</h3>
             <p class="intro">{r.intro}</p>
-            <p class="hw"><strong>Hardware</strong> {r.reqs}</p>
+            <p class="hw"><strong>Hardware</strong> {r.hw}</p>
 
             <h4>Config blocks</h4>
-            <ul class="blocks" data-for={`code-${r.id}`}>
-              {r.blocks.map((g) => (
-                <li tabindex="0" data-from={g.lines[0]} data-to={g.lines[1]}><code>{g.name}</code> <span>{g.text}</span></li>
-              ))}
+            <ul class="blocks">
+              {r.blocks.map((g) => {
+                const [from, to] = lines(r.code, g.head);
+                return (
+                  <li><button type="button" class="blk" aria-pressed="false" aria-controls={`code-${r.id}`} data-from={from} data-to={to}><code>{g.head}</code> <span>{g.text}</span></button></li>
+                );
+              })}
             </ul>
 
             <h4>Setup</h4>
@@ -288,7 +345,7 @@ const label = [
       <dl class="kinds">
         {basics.map((b) => (
           <div class="item">
-            <dt>{b.say}</dt>
+            <dt><code>{b.kind}</code> {b.say}</dt>
             <dd>
               <p>{b.text}</p>
               <Code code={b.code} lang={paneld} themes={themes} defaultColor={false} />
@@ -302,10 +359,10 @@ const label = [
     <section class="facts" aria-labelledby="facts-title">
       <div class="facts-copy">
         <h2 id="facts-title">Light enough to share a small Pi</h2>
-        <p>paneld is one native program. It draws straight on the screen, wakes only when something changes, and leaves the Pi free for the rest of your services. Measured on a Raspberry Pi 3B+.</p>
+        <p>paneld is one native program. It draws straight on the screen, wakes only when something changes, and leaves the Pi free for the rest of your services.</p>
       </div>
       <table class="label">
-        <caption>Per panel</caption>
+        <caption>Per panel<small>About, measured on a Raspberry Pi 3B+</small></caption>
         <tbody>
           {label.map(([k, v, note]) => (
             <tr><th scope="row">{k}<small>{note}</small></th><td>{v}</td></tr>
@@ -317,13 +374,13 @@ const label = [
     <section class="install" id="install" aria-labelledby="install-title">
       <header class="section-head">
         <h2 id="install-title">Put it on a Pi</h2>
-        <p>When a use case works on your computer, three steps move it to the Pi. The archive's INSTALL.md has every detail, and so does the <a href={docUrl('deploy')}>install guide</a>.</p>
+        <p>When a use case works on your computer, three steps move it to a Pi. The archive's INSTALL.md has every detail, and so does the <a href={docUrl('deploy')}>install guide</a>.</p>
       </header>
       <ol class="steps">
         <li>
           <h3>Download it</h3>
-          <p>Take the archive for your board from the release page: <strong>aarch64</strong> for a Raspberry Pi 3, 4 or 5 on a 64-bit OS.</p>
-          <a class="btn" href={releases}>Release v{version}</a>
+          <p>Take the archive for your board from the release page: <strong>aarch64</strong> (64-bit ARM) for a Raspberry Pi 3, 4 or 5 on a 64-bit OS.</p>
+          <a class="btn" href={releases}>Download v{version}</a>
         </li>
         <li>
           <h3>Install it</h3>
@@ -338,8 +395,10 @@ sudo install -d -m 0750 -o paneld -g paneld \\
         </li>
         <li>
           <h3>Add a config and start it</h3>
-          <p>Copy an example to /etc/paneld/paneld.conf, check it, then turn it on:</p>
-          <pre class="cmd"><code>{`sudo -u paneld paneld check -c /etc/paneld/paneld.conf
+          <p>Copy the whole example folder (its config, demo data and themes) into /etc/paneld, check it, then turn it on:</p>
+          <pre class="cmd"><code>{`sudo cp -r examples/homelab/. /etc/paneld/
+sudo chown -R paneld:paneld /etc/paneld
+sudo -u paneld paneld check -c /etc/paneld/paneld.conf
 sudo systemctl daemon-reload
 sudo systemctl enable --now paneld`}</code></pre>
         </li>
@@ -349,22 +408,34 @@ sudo systemctl enable --now paneld`}</code></pre>
 </Base>
 
 <script>
-  // An block lights its lines in the usecase's config.
+  // A config block lights its lines in the use case's config: while
+  // pointed at or focused, and kept lit when tapped or clicked.
+  const narrow = matchMedia('(max-width: 960px)');
   for (const list of document.querySelectorAll<HTMLElement>('.blocks')) {
-    const code = document.getElementById(list.dataset.for!);
+    const items = [...list.querySelectorAll<HTMLButtonElement>('.blk')];
+    const code = document.getElementById(items[0]?.getAttribute('aria-controls') ?? '');
     const lines = code ? [...code.querySelectorAll<HTMLElement>('.line')] : [];
-    const light = (item: HTMLElement | null) => {
+    const pinned = () => items.find((b) => b.getAttribute('aria-pressed') === 'true') ?? null;
+    const focused = () => items.find((b) => b === document.activeElement) ?? null;
+    const light = (item: HTMLButtonElement | null) => {
       for (const l of lines) l.classList.remove('lit');
-      for (const li of list.querySelectorAll('li')) li.classList.toggle('on', li === item);
+      for (const b of items) b.classList.toggle('on', b === item);
       if (!item) return;
-      const from = Number(item.dataset.from), to = Number(item.dataset.to);
-      lines.slice(from - 1, to).forEach((l) => l.classList.add('lit'));
+      lines.slice(Number(item.dataset.from) - 1, Number(item.dataset.to)).forEach((l) => l.classList.add('lit'));
     };
-    for (const item of list.querySelectorAll<HTMLElement>('li')) {
+    const rest = () => light(focused() ?? pinned());
+    for (const item of items) {
       item.addEventListener('mouseenter', () => light(item));
+      item.addEventListener('mouseleave', rest);
       item.addEventListener('focus', () => light(item));
-      item.addEventListener('mouseleave', () => light(null));
-      item.addEventListener('blur', () => light(null));
+      item.addEventListener('blur', () => setTimeout(rest));
+      item.addEventListener('click', () => {
+        const on = item.getAttribute('aria-pressed') !== 'true';
+        for (const b of items) b.setAttribute('aria-pressed', String(on && b === item));
+        light(on ? item : focused());
+        // Below 960px the config sits under the list: bring it to view.
+        if (on && narrow.matches) code?.querySelector('.lit')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      });
     }
   }
 </script>
@@ -375,13 +446,13 @@ sudo systemctl enable --now paneld`}</code></pre>
   .hero h1 { font-size: clamp(3rem, 7.4vw, 6rem); line-height: 0.95; letter-spacing: -0.035em; font-weight: 800; max-width: 11ch; }
   .sub { margin-top: 26px; font-size: clamp(1.125rem, 1.7vw, 1.375rem); line-height: 1.5; max-width: 40ch; }
   .cta { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 28px; margin-top: 34px; }
-  .chapter .btn { background: #17301f; color: #ffffff; }
-  .chapter .btn:hover { background: #0d1f13; }
+  .chapter .btn { background: var(--act-band); color: #ffffff; }
+  .chapter .btn:hover { background: var(--act-band-hover); }
   .to-cases { font: 700 1.125rem/1 var(--display); }
   .fine { margin-top: 22px; font-size: 0.9375rem; color: var(--on-red-2); }
   @media (max-width: 860px) { .hero { grid-template-columns: 1fr; } }
 
-  /* Three gallery in a row, edge to edge, rising into place once. */
+  /* Three tiles in a row, edge to edge, rising into place once. */
   .gallery { display: grid; grid-template-columns: repeat(3, 1fr); }
   .tile { position: relative; display: block; overflow: hidden; aspect-ratio: 16 / 11; background: var(--blush); }
   .tile img { width: 100%; height: 100%; object-fit: cover; transition: transform 700ms cubic-bezier(0.16, 1, 0.3, 1); }
@@ -391,19 +462,21 @@ sudo systemctl enable --now paneld`}</code></pre>
     background: var(--page); color: var(--ink); font: 700 1rem/1 var(--display); box-shadow: var(--shadow);
   }
   @media (prefers-reduced-motion: no-preference) {
-    .tile img { animation: rise 900ms cubic-bezier(0.16, 1, 0.3, 1) both; animation-delay: calc(var(--i) * 110ms); }
+    .tile img { animation: rise 900ms cubic-bezier(0.16, 1, 0.3, 1) backwards; animation-delay: calc(var(--i) * 110ms); }
     @keyframes rise { from { transform: translateY(18%) scale(1.06); } to { transform: none; } }
   }
   @media (max-width: 760px) {
-    .gallery { grid-template-columns: repeat(3, 78vw); overflow-x: auto; scroll-snap-type: x mandatory; gap: 8px; padding: 8px 16px 0; scrollbar-width: none; }
+    .gallery { grid-template-columns: repeat(3, 78vw); overflow-x: auto; scroll-snap-type: x mandatory; gap: 8px; padding: 8px 16px 6px; scrollbar-width: thin; }
     .tile { scroll-snap-align: center; border-radius: var(--radius); }
   }
 
   .section-head { max-width: var(--wide); margin: 0 auto; padding: clamp(64px, 9vw, 128px) var(--gutter) clamp(28px, 4vw, 48px); }
   .section-head h2 { font-size: clamp(2.25rem, 5vw, 3.75rem); max-width: 18ch; }
   .section-head p { margin-top: 16px; max-width: 58ch; font-size: 1.1875rem; color: var(--ink-2); }
+  .section-head :global(code) { background: var(--blush); padding: 0.1em 0.35em; border-radius: 5px; font-size: 0.85em; }
+  .section-head .cmd { margin-top: 20px; max-width: 72ch; }
 
-  /* A usecase: the photo large, the card beside it, the config below. */
+  /* A use case: the photo and the config on one side, the card beside them. */
   .usecase {
     max-width: var(--wide); margin: 0 auto clamp(64px, 8vw, 112px); padding: 0 var(--gutter);
     display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(24px, 4vw, 56px); align-items: start;
@@ -412,7 +485,7 @@ sudo systemctl enable --now paneld`}</code></pre>
   .usecase.flip .left { grid-column: 2; grid-row: 1; }
   .usecase.flip .card { grid-column: 1; grid-row: 1; }
   .left { display: grid; gap: clamp(24px, 3vw, 40px); }
-  .card { position: sticky; top: 92px; }
+  @media (min-width: 961px) and (min-height: 1000px) { .card { position: sticky; top: 92px; } }
   .photo { margin: 0; }
   .photo img { width: 100%; border-radius: var(--radius); box-shadow: var(--shadow); }
   .credit { margin-top: 10px; font-size: 0.875rem; color: var(--ink-2); }
@@ -422,11 +495,16 @@ sudo systemctl enable --now paneld`}</code></pre>
   .hw strong { font-family: var(--display); margin-right: 6px; }
   .card h4 { margin-top: 28px; margin-bottom: 10px; font-size: 1.25rem; padding-bottom: 6px; border-bottom: 2px solid var(--red); }
   .blocks { list-style: none; margin: 0; padding: 0; }
-  .blocks li { display: grid; gap: 2px; padding: 9px 12px; margin: 0 -12px; border-radius: 8px; cursor: default; transition: background-color 200ms cubic-bezier(0.16, 1, 0.3, 1); }
-  .blocks li:hover, .blocks li.on { background: var(--mark); }
-  .blocks code { font-weight: 600; font-size: 0.9375rem; }
-  .blocks span { font-size: 1rem; color: var(--ink-2); }
-  .blocks li.on span, .blocks li:hover span { color: var(--ink); }
+  .blk {
+    display: grid; gap: 2px; width: calc(100% + 24px); margin: 0 -12px; padding: 9px 12px; border: 0; border-radius: 8px;
+    background: transparent; color: var(--ink); font: inherit; text-align: left; cursor: pointer;
+    transition: background-color 200ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .blk:hover, .blk.on { background: var(--mark); }
+  .blk[aria-pressed='true'] { box-shadow: inset 0 0 0 2px var(--red); }
+  .blk code { font-weight: 600; font-size: 0.9375rem; }
+  .blk span { font-size: 1rem; color: var(--ink-2); }
+  .blk.on span, .blk:hover span { color: var(--ink); }
   .setup { margin: 0; padding-left: 0; list-style: none; counter-reset: step; }
   .setup li { counter-increment: step; position: relative; padding-left: 44px; margin-top: 12px; font-size: 1.0625rem; }
   .setup li::before {
@@ -439,7 +517,7 @@ sudo systemctl enable --now paneld`}</code></pre>
   .cfg-label { font-size: 0.9375rem; color: var(--ink-2); }
   .cfg-label code { color: var(--ink); }
   .onscreen { margin: 6px 0 0; max-width: 360px; }
-  .onscreen img { border-radius: 8px; border: 6px solid #111; box-shadow: var(--shadow); }
+  .onscreen img { border-radius: 8px; border: 6px solid var(--bezel); box-shadow: var(--shadow); }
   .onscreen figcaption { margin-top: 8px; font-size: 0.875rem; color: var(--ink-2); }
   @media (max-width: 960px) {
     .usecase, .usecase.flip { grid-template-columns: 1fr; }
@@ -457,18 +535,20 @@ sudo systemctl enable --now paneld`}</code></pre>
   .kinds { max-width: var(--wide); margin: 0 auto; padding: 0 var(--gutter); display: grid; gap: 0; }
   .item { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: clamp(20px, 4vw, 56px); padding: 28px 0; border-top: 1px solid var(--rule); }
   .item dt { font: 750 1.75rem/1.1 var(--display); letter-spacing: -0.02em; }
+  .item dt code { display: inline-block; margin-right: 0.3em; font: 600 0.8em/1 var(--mono); color: var(--link); letter-spacing: 0; }
   .item dd { margin: 0; display: grid; gap: 14px; }
   .item dd :global(.astro-code) { background-color: var(--page) !important; }
   .item dd :global(.astro-code span) { background-color: transparent !important; }
   .more { max-width: var(--wide); margin: 28px auto 0; padding: 0 var(--gutter); }
   @media (max-width: 860px) { .item { grid-template-columns: 1fr; } }
 
-  /* The facts, set as a nutrition label. */
+  /* The measured facts, set as a label card. */
   .facts { max-width: var(--wide); margin: 0 auto; padding: clamp(64px, 9vw, 128px) var(--gutter) 0; display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: clamp(32px, 6vw, 96px); align-items: center; }
   .facts h2 { font-size: clamp(2.25rem, 5vw, 3.75rem); max-width: 14ch; }
   .facts p { margin-top: 18px; font-size: 1.1875rem; color: var(--ink-2); max-width: 46ch; }
   .label { width: 100%; border-collapse: collapse; border: 3px solid var(--ink); background: var(--page); }
   .label caption { text-align: left; font: 800 2rem/1 var(--display); letter-spacing: -0.02em; padding: 14px 16px 10px; border: 3px solid var(--ink); border-bottom: 10px solid var(--ink); }
+  .label caption small { display: block; margin-top: 6px; font: 400 0.875rem/1.4 var(--text); letter-spacing: 0; color: var(--ink-2); }
   .label th, .label td { padding: 10px 16px; border-top: 1px solid var(--ink); vertical-align: baseline; }
   .label th { text-align: left; font: 700 1.0625rem/1.25 var(--display); }
   .label th small { display: block; font: 400 0.875rem/1.4 var(--text); color: var(--ink-2); }

@@ -2,10 +2,12 @@
 title: "Deploy"
 description: "Cross-compile paneld for an arm64 Linux board and run it as a systemd service."
 date: 2026-10-30
-updated: 2026-11-25
+updated: 2026-12-10
 tags: [paneld, deploy, pi, systemd]
 series: paneld
 order: 7
+seo_title: "Install paneld on a Raspberry Pi with systemd"
+seo_description: "Cross-compile paneld for a Raspberry Pi (arm64), install it as a systemd service, set a PIN, reach other hosts over ssh and diagnose problems."
 ---
 
 v1. The first target is a Raspberry Pi 3B+ (arm64) running Raspberry Pi OS Lite ([Requirements](requirements.md)), but the same build runs on any Linux board that has `/dev/dri/card*` (DRM/KMS) or `/dev/fb0` (fbdev) and a touchscreen on `/dev/input/event*`.
@@ -125,7 +127,7 @@ paneld: touch: /dev/input/event0 (found: 10-0038 generic ft5x06 (79))
 
 Set what the detection gets wrong, or turn the picture:
 
-```
+```paneld
 display {
     backend  = drm
     device   = /dev/dri/card1
@@ -150,7 +152,7 @@ sudo chown paneld:paneld /etc/paneld/pin.hash
 sudo chmod 0600 /etc/paneld/pin.hash
 ```
 
-```
+```paneld
 secret pin_hash { file = /etc/paneld/pin.hash }
 
 security {
@@ -179,7 +181,7 @@ ssh-keyscan -t ed25519 10.0.0.5 | sudo -u paneld tee -a /var/lib/paneld/known_ho
 cat /var/lib/paneld/id_ed25519.pub   # append to ~/.ssh/authorized_keys there
 ```
 
-```
+```paneld
 remote_kind linux {
     param host: string
     via  = ssh

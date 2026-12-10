@@ -2,17 +2,19 @@
 title: "Config format"
 description: "The hypr-style syntax of paneld config files."
 date: 2026-10-29
-updated: 2026-11-10
+updated: 2026-12-10
 tags: [paneld, config]
 series: paneld
 order: 3
+seo_title: "Config format: write a touch panel in plain text"
+seo_description: "How a paneld config file is written: blocks, variables, CEL expressions, value types and commands, with examples. Every error shows file and line."
 ---
 
 v1. A hypr-style format, inspired by hyprlang, Hyprland's classic config language. What goes in it (every section, building block and property) is in [Schema](schema.md).
 
 ## Example
 
-```
+```paneld
 # rack.conf
 include = theme.conf
 include = pages/*.conf

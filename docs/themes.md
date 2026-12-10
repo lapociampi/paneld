@@ -2,10 +2,12 @@
 title: "Themes"
 description: "What a theme is and what it can change, layout included."
 date: 2026-10-29
-updated: 2026-11-10
+updated: 2026-12-10
 tags: [paneld, themes, ui]
 series: paneld
 order: 5
+seo_title: "Themes: restyle a touch panel, layout included"
+seo_description: "A paneld theme is a folder that restyles every component: colours, fonts, backgrounds, shadows, motion, even the layout. Switch themes live."
 ---
 
 v1. The required tokens are in [Schema](schema.md).
@@ -41,7 +43,7 @@ themes/glass/
 
 Pages only use components, so the same pages look and are laid out differently under each theme.
 
-```
+```paneld
 theme glass {
     extends    = dark
     background_image = images/bg.png

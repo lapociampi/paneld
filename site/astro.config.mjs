@@ -8,9 +8,10 @@ import { dayTheme, nightTheme } from './src/lib/code-theme.mjs';
 const paneld = JSON.parse(readFileSync(new URL('../editors/vscode/syntaxes/paneld.tmLanguage.json', import.meta.url), 'utf8'));
 
 // The site builds the landing page and the Markdown pages in ../docs.
-// Set SITE (full URL) and BASE (path prefix, e.g. /paneld) when deploying.
+// BASE (path prefix, e.g. /paneld) is set when deploying; SITE defaults
+// to GitHub Pages so canonical and social URLs are always absolute.
 export default defineConfig({
-  site: process.env.SITE,
+  site: process.env.SITE ?? 'https://lapociampi.github.io',
   base: process.env.BASE ?? '/',
   trailingSlash: 'always',
   markdown: {

@@ -167,8 +167,8 @@ Density is generous: wide 1360px frame, big grotesk headings, a 68ch reading col
 **Key Characteristics:**
 - Tomato chapter bands with white type head every page (landing hero, each doc).
 - White (not cream) page, herb-green ink and herb-green action.
-- Blush tint for everything boxed: code, inline code, pager, yield line, block kinds band.
-- Full-bleed photo photo tiles; the photo photos carry the only soft shadows.
+- Blush tint for everything boxed: code, inline code, pager, hardware line, block kinds band.
+- Full-bleed photo tiles; the photos carry the only soft shadows.
 - Bold warm grotesk for headings and actions, a highly legible sans for reading, mono only for config.
 - Pill buttons and numbered red discs; 10px corners on panels.
 
@@ -183,15 +183,15 @@ Three voices: tomato for chapters and numbering, herb green for ink and action, 
 
 ### Secondary
 - **Herb Ink** (`herb-ink`): body text and headings by day, and the solid action button. Hover deepens to **Herb Hover** (`herb-hover`). At night the action inverts to pale ink on the dark page (`night-ink` bg, `night-page` text, hover pure white).
-- **Clay Link** (`link-day` / `link-night`): inline links and the focus ring. Underlined, 1.5px, thickening to 3px on hover.
+- **Clay Link** (`link-day` / `link-night`): inline links and the focus ring (white on the red bands). Underlined, 1.5px, thickening to 3px on hover.
 
 ### Tertiary
-- **Blush** (`blush` / `night-blush`): code panels, inline code, blockquotes, table heads, pager links, the yield line, the scheme toggle, the block kinds band, docs chips on mobile.
+- **Blush** (`blush` / `night-blush`): code panels, inline code, blockquotes, table heads, pager links, the hardware line, the scheme toggle, the block kinds band, docs chips on mobile.
 - **Blush Deep** (`blush-deep` / `night-blush-deep`): hover state of blush surfaces; scrollbar thumb.
-- **Lit** (`lit-day` / `lit-night`): the highlight on an config block and on its lines in the config.
+- **Lit** (`lit-day` / `lit-night`): the highlight on a config block and on its lines in the config.
 
 ### Neutral
-- **Page** (`page` / `night-page`): the ground. Also the requirements card and photo tile-name pills, so they read as paper set on the band or photo.
+- **Page** (`page` / `night-page`): the ground. Also the requirements card and tile-name pills, so they read as paper set on the band or photo.
 - **Herb Ink Soft** (`herb-ink-soft` / `night-ink-soft`): secondary text (captions, credits, intros under section heads, page numbers in contents).
 - **Rule** (`rule` / `night-rule`): 1px hairlines: masthead bottom, footer top, block kinds and step row dividers, table rows.
 - **Night Ink** (`night-ink`): text on the night page.
@@ -233,7 +233,7 @@ Three voices: tomato for chapters and numbering, herb green for ink and action, 
 - **Chapter band:** full-bleed red; inner padding clamp(40px, 7vw, 96px) on the landing, clamp(36px, 5vw, 64px) top on docs.
 - **Landing hero:** 7fr / 4fr grid, headline left, requirements card right; one column under 860px.
 - **Photo tiles:** three renders edge to edge in a 16:11 row right under the hero. Under 760px they become a horizontal snap scroller at 78vw each, with 8px gaps and rounded corners.
-- **Use cases:** 7fr / 5fr (alternating to 5fr / 7fr), photo photo plus config on the wide side, a sticky use case card on the narrow side. One column under 960px with the photo first.
+- **Use cases:** 7fr / 5fr (alternating to 5fr / 7fr), photo plus config on the wide side, the use case card on the narrow side, sticky only on screens at least 1000px tall. One column under 960px with the photo first.
 - **Rows, not cards:** the block kinds (4fr / 7fr) and install steps (44px disc / 4fr / 7fr) are rows split by 1px rules, 28px vertical padding.
 - **Docs:** 240px sticky contents beside the prose; under 900px the contents become a wrap of blush pill chips above the text.
 - **Rhythm:** section heads open with clamp(64px, 9vw, 128px) above; use cases are separated by clamp(64px, 8vw, 112px).
@@ -244,16 +244,16 @@ Three voices: tomato for chapters and numbering, herb green for ink and action, 
 Mostly flat, with depth layered by color (red band, white page, blush tint). Soft ambient shadows lift only things that sit on top of something: photos, the requirements card on the red band, and label pills on photos.
 
 ### Shadow Vocabulary
-- **Ambient lift** (`box-shadow: 0 1px 2px rgb(23 48 31 / 0.08), 0 12px 32px -12px rgb(23 48 31 / 0.25)`; night `0 1px 2px rgb(0 0 0 / 0.3), 0 12px 32px -12px rgb(0 0 0 / 0.6)`): photo photos, on-screen screenshots, photo tile-name pills.
+- **Ambient lift** (`box-shadow: 0 1px 2px rgb(23 48 31 / 0.08), 0 12px 32px -12px rgb(23 48 31 / 0.25)`; night `0 1px 2px rgb(0 0 0 / 0.3), 0 12px 32px -12px rgb(0 0 0 / 0.6)`): photos, on-screen screenshots, tile-name pills.
 - **Card on band** (`box-shadow: 0 2px 0 rgb(0 0 0 / 0.08), 0 24px 48px -24px rgb(0 0 0 / 0.45)`): the requirements card on the chapter band only.
 
 ### Named Rules
-**The Photo tile Rule.** Shadows belong to photographs and to paper laid on the red band. Panels, code, buttons and pager links stay flat.
+**The Photo Rule.** Shadows belong to photographs and to paper laid on the red band. Panels, code, buttons and pager links stay flat.
 
 ## Shapes
 
-- **Panels** (10px): code panels, command blocks, blockquotes, pager links, photo photos, the requirements card.
-- **Small boxes** (8px): config block rows, the yield line, screenshot frames.
+- **Panels** (10px): code panels, command blocks, blockquotes, pager links, photos, the requirements card.
+- **Small boxes** (8px): config block rows, the hardware line, screenshot frames.
 - **Inline code** (5px).
 - **Pills** (999px): every button, the scheme toggle, photo tile-name tags, mobile docs chips, numbered discs.
 - **Hairlines** (1px rule) divide rows; 2px lines mark state (nav underline, contents bar, use case card subheads in red).
@@ -265,7 +265,7 @@ Mostly flat, with depth layered by color (red band, white page, blush tint). Sof
 Round, warm and solid.
 - **Shape:** full pill (999px).
 - **Primary:** herb green with white type, grotesk 700 at 1.125rem, 16px 24px, optional 20px leading icon. On the red band it stays herb green in both schemes.
-- **Hover / Focus:** deepens and lifts 1px (160ms, cubic-bezier(0.16, 1, 0.3, 1)); press returns to rest. Focus is a 3px link-color outline at 3px offset.
+- **Hover / Focus:** deepens and lifts 1px (160ms, cubic-bezier(0.16, 1, 0.3, 1)); press returns to rest. Focus is a 3px link-color outline at 3px offset; on a red band the ring is white.
 - **Line:** transparent with a 2px inset ring in the ink color; hover fills blush.
 
 ### Chips
@@ -274,7 +274,7 @@ Round, warm and solid.
 
 ### Cards / Containers
 - **Requirements card:** white paper on the red band, 10px corners, 26px 28px, card-on-band shadow. Terms in the red label style (link color at night), descriptions at 1rem.
-- **Use case card:** not a box; a sticky column with name, intro, a blush yield line, then subheads underlined 2px tomato.
+- **Use case card:** not a box; a column (sticky on tall screens) with name, intro, a blush hardware line, then subheads underlined 2px tomato.
 - **Pager links:** blush, 10px, 18px 20px, small soft-ink caption over the chapter name in grotesk; hover blush deep.
 
 ### Inputs / Fields
@@ -287,10 +287,10 @@ None on the site.
 - **Footer:** rule on top, soft-ink fine print left, ink links right.
 
 ### Config block Lighting (signature)
-Config blocks are rows of mono name (600, 0.9375rem) over a soft-ink description. Hovering or focusing one fills it with Lit and lights the matching lines in the use case's config panel with the same color (200ms ease-out). The description darkens to full ink while lit.
+Config blocks are buttons: a mono name (600, 0.9375rem) over a soft-ink description. Hovering or focusing one fills it with Lit and lights the matching lines in the use case's config panel with the same color plus a 3px tomato bar at their left (200ms ease-out); a tap or click keeps it lit (aria-pressed, the row gets a 2px tomato outline). The description darkens to full ink while lit. Under 960px a tap scrolls the lit lines into view.
 
 ### Setup and Steps
-Numbered lists drop native markers for tomato discs with white grotesk 800 numerals: 30px in use case methods, 44px in install steps.
+Numbered lists drop native markers for tomato discs with white grotesk 800 numerals: 30px in use case setup steps, 44px in install steps.
 
 ### Code Panels
 Blush panels, 10px corners, 18px 20px, mono 0.875rem/1.65, scrolling sideways. Highlighting uses the site's code themes: herb ink, keys in a mid green, comments soft italic, block kinds bold, and tomato (clay at night) only for live `{{ }}` expressions.

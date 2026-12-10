@@ -19,6 +19,9 @@ const docs = defineCollection({
     tags: z.array(z.string()).default([]),
     series: z.string().optional(),
     order: z.number(),
+    // For search results only: the page keeps title and description.
+    seo_title: z.string().optional(),
+    seo_description: z.string().optional(),
   }),
 });
 

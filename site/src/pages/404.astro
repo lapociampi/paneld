@@ -1,0 +1,26 @@
+---
+import Base from '../layouts/Base.astro';
+import { docUrl, homeUrl } from '../lib/docs';
+---
+
+<Base title="Page not found" description="This page does not exist on the paneld site." current="404" noindex>
+  <main id="main">
+    <section class="chapter" aria-labelledby="nf-title">
+      <div class="chapter-in nf">
+        <h1 id="nf-title">This page is not here.</h1>
+        <p>It may have moved, or the link has a typo. These are good places to start:</p>
+        <ul>
+          <li><a href={homeUrl()}>The paneld home page</a></li>
+          <li><a href={docUrl('config-format')}>Learn the config</a></li>
+          <li><a href={docUrl('index')}>All the docs</a></li>
+        </ul>
+      </div>
+    </section>
+  </main>
+</Base>
+
+<style>
+  .nf h1 { font-size: clamp(2.5rem, 6vw, 4.5rem); max-width: 16ch; }
+  .nf p { margin-top: 18px; font-size: 1.1875rem; color: var(--on-red-2); max-width: 46ch; }
+  .nf ul { margin: 20px 0 0; padding-left: 1.2em; display: grid; gap: 8px; font: 700 1.125rem/1.3 var(--display); }
+</style>

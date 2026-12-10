@@ -2,17 +2,13 @@
 import Base from './Base.astro';
 import { allDocs, docUrl } from '../lib/docs';
 
-interface Props {
-  title: string;
-  description: string;
-  current: string;
-}
+type Props = Parameters<typeof Base>[0];
 
-const { title, description, current } = Astro.props;
+const { current, ...rest } = Astro.props;
 const docs = await allDocs();
 ---
 
-<Base title={title} description={description} current={current}>
+<Base current={current} {...rest}>
   <main id="main">
     <slot name="head" />
     <div class="doc-body">

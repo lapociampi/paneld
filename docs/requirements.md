@@ -2,10 +2,12 @@
 title: "Requirements"
 description: "What paneld is, what it does and what it deliberately leaves out."
 date: 2026-10-29
-updated: 2026-11-05
+updated: 2026-12-10
 tags: [paneld, requirements]
 series: paneld
 order: 1
+seo_title: "Requirements: what paneld does and leaves out"
+seo_description: "The scope of paneld, a native touch panel for small Linux boards: what it must do, what it leaves to the config, and what is out of scope."
 ---
 
 v1. The exact keys are in [Schema](schema.md); the decisions behind them in [Decisions](decisions/index.md). Points marked `TBD` are still open.

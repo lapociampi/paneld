@@ -5,7 +5,9 @@ date: 2026-10-29
 tags: [paneld]
 series: paneld
 order: 0
-updated: 2026-11-05
+updated: 2026-12-10
+seo_title: "Docs overview: build a touch panel from config files"
+seo_description: "Start here: what paneld is, how a touch panel config is built from sources, actions, pages and alerts, and where each part is documented."
 ---
 
 paneld is a generic touch panel: "Grafana for actions". The program draws widgets, runs commands and keeps a little state. Everything specific lives in config files: the pages and how they look, where every value comes from, what every button does, what counts as an alert. It knows no service: every integration is a command, mostly `curl`.

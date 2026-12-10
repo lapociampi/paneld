@@ -2,10 +2,12 @@
 title: "Schema"
 description: "Every item, category, building block and property the config can hold."
 date: 2026-10-29
-updated: 2026-11-23
+updated: 2026-12-10
 tags: [paneld, config, reference]
 series: paneld
 order: 4
+seo_title: "Config reference: every block, source and action"
+seo_description: "Reference for every paneld config item: sources, actions, parameters, pages and building blocks, alerts, reminders, themes, screen and security."
 ---
 
 v1. What can be written in the config: every item, category, building block and property. Syntax: [Config format](config-format.md). Themes: [Themes](themes.md).
@@ -38,7 +40,7 @@ Names: `[a-z][a-z0-9_]*`, one namespace per item kind. A component may not take 
 
 ## 2. Secrets
 
-```
+```paneld
 secret adguard { env = ADGUARD_AUTH }
 secret pve     { file = /run/secrets/pve-token }
 ```
@@ -54,7 +56,7 @@ Exactly one of the two. Read at load and on reload. In expressions: `secrets.<na
 
 UI state that actions can change (`set`), typed so expressions check at load.
 
-```
+```paneld
 var vm: string = ""
 var tab: int = 0
 ```
@@ -63,7 +65,7 @@ In expressions: `vars.<name>`. Kept in memory; reset on restart. A reload keeps 
 
 ## 4. Sources
 
-```
+```paneld
 source cpu_temp {
     poll    = 30s
     run     = cat /sys/class/thermal/thermal_zone0/temp
@@ -102,7 +104,7 @@ In expressions, `sources.<name>`:
 
 ## 5. Actions
 
-```
+```paneld
 action vm_stop {
     param vm: string
     pin     = true
@@ -187,7 +189,7 @@ A default may read the params declared before it, as passed or defaulted: with `
 
 ## 7. Components
 
-```
+```paneld
 component stat_tile {
     param label: string
     param value: number
@@ -215,7 +217,7 @@ component stat_tile {
 
 ## 8. Pages and building blocks
 
-```
+```paneld
 page home {
     title = Home
     icon  = home
@@ -320,7 +322,7 @@ Inputs, buttons and the dialogs (PIN, `confirm`, `ask`, notices) are drawn in th
 
 ## 9. Alerts
 
-```
+```paneld
 alert ntfy {
     from     = ntfy
     when     = {{ event.event == 'message' }}
@@ -362,7 +364,7 @@ Acknowledge and snooze are the built-in actions `alert_ack { id }` and `alert_sn
 
 ## 10. Reminders
 
-```
+```paneld
 reminder restore_test {
     every = 1 month
     start = 2026-11-01
@@ -400,7 +402,7 @@ A `component <name> { }` in a theme replaces the config's or the library's `<nam
 
 ## 12. Screen
 
-```
+```paneld
 screen {
     theme      = dark
     idle       = 2m
@@ -549,7 +551,7 @@ Methods: `l.all(x, p)`, `l.exists(x, p)`, `l.exists_one(x, p)`, `l.filter(x, p)`
 
 A machine or service described once: how to reach it and what it exposes.
 
-```
+```paneld
 # remotes/linux.conf
 remote_kind linux {
     param host: string

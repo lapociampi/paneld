@@ -2,10 +2,12 @@
 title: "Architecture"
 description: "How the single native process is split into modules and threads."
 date: 2026-10-29
-updated: 2026-11-06
+updated: 2026-12-10
 tags: [paneld, architecture, rust, lvgl]
 series: paneld
 order: 2
+seo_title: "Architecture: one Rust and LVGL process"
+seo_description: "How paneld is built: one Rust process drawing with LVGL, a config engine, a hardened command runner and a single UI thread, and how data flows."
 ---
 
 v1, before any code. One process ([ADR 0001](decisions/0001-single-process.md)), Rust + LVGL ([ADR 0002](decisions/0002-rust-lvgl.md)).

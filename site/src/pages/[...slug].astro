@@ -1,12 +1,12 @@
 ---
 import Docs from '../layouts/Docs.astro';
-import { allDocs, docUrl, dropRecords, formatDate, rewriteLinks, type Doc } from '../lib/docs';
+import { allDocs, docUrl, dropRecords, formatDate, homeUrl, rewriteLinks, type Doc } from '../lib/docs';
 
 export async function getStaticPaths() {
   const docs = await allDocs();
   return docs.map((doc, i) => ({
     params: { slug: doc.id === 'index' ? 'docs' : doc.id },
-    props: { doc, prev: docs[i - 1], next: docs[i + 1], n: i + 1 },
+    props: { doc, prev: docs[i - 1], next: docs[i + 1] },
   }));
 }
 
@@ -14,20 +14,41 @@ interface Props {
   doc: Doc;
   prev?: Doc;
   next?: Doc;
-  n: number;
 }
 
-const { doc, prev, next, n } = Astro.props;
-const { title, description, date, updated } = doc.data;
+const { doc, prev, next } = Astro.props;
+const { title, description, date, updated, seo_title, seo_description } = doc.data;
+const heading = doc.id === 'index' ? 'The paneld docs' : title;
 const html = rewriteLinks(dropRecords(doc.rendered?.html ?? ''), doc)
   // Wide tables scroll inside the text column, not the page.
   .replace(/<table>/g, '<div class="table-wrap"><table>').replace(/<\/table>/g, '</table></div>');
+
+// Structured data: the page as a technical article, and where it sits.
+const abs = (path: string) => new URL(path, Astro.site).href;
+const home = abs(homeUrl());
+const url = abs(docUrl(doc.id));
+const crumbs = [
+  { name: 'paneld', item: home },
+  { name: 'Docs', item: abs(docUrl('index')) },
+  ...(doc.id === 'index' ? [] : [{ name: title, item: url }]),
+];
+const jsonld = [
+  {
+    '@context': 'https://schema.org', '@type': 'TechArticle', headline: heading, description: seo_description ?? description,
+    datePublished: formatDate(date), dateModified: formatDate(updated ?? date), url, inLanguage: 'en',
+    isPartOf: { '@id': `${home}#website` }, about: { '@id': `${home}#app` },
+  },
+  {
+    '@context': 'https://schema.org', '@type': 'BreadcrumbList',
+    itemListElement: crumbs.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: c.item })),
+  },
+];
 ---
 
-<Docs title={title} description={description} current={doc.id}>
+<Docs title={seo_title ?? (doc.id === 'index' ? 'Docs overview' : title)} description={seo_description ?? description} current={doc.id} type="article" published={date} modified={updated ?? date} jsonld={jsonld}>
   <header class="chapter doc-head" slot="head">
     <div class="chapter-in">
-      <h1>{doc.id === 'index' ? 'The paneld docs' : title}</h1>
+      <h1>{heading}</h1>
       <p class="lede">{description}</p>
       <p class="meta">
         <span>Written <time datetime={formatDate(date)}>{formatDate(date)}</time></span>
