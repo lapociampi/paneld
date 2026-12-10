@@ -1,289 +1,329 @@
 ---
-import { getImage, Image } from 'astro:assets';
+import { Image } from 'astro:assets';
 import { Code } from 'astro:components';
 import Base from '../layouts/Base.astro';
 import { docUrl } from '../lib/docs';
 import { examplesUrl, paneld, releases, version } from '../lib/site';
-import { blueprintTheme, paperTheme } from '../lib/patent-theme.mjs';
+import { dayTheme, nightTheme } from '../lib/code-theme.mjs';
 
-import homelabOverview from '../../../docs/images/homelab-overview.png';
-import homelabVms from '../../../docs/images/homelab-vms.png';
-import homelabStorage from '../../../docs/images/homelab-storage.png';
-import homelabPin from '../../../docs/images/homelab-pin.png';
-import homeHome from '../../../docs/images/smart-home-home.png';
-import homeLights from '../../../docs/images/smart-home-lights.png';
-import homeClimate from '../../../docs/images/smart-home-climate.png';
-import homeEnergy from '../../../docs/images/smart-home-energy.png';
-import sysOverview from '../../../docs/images/system-overview.png';
-import sysCpu from '../../../docs/images/system-cpu.png';
-import sysNetwork from '../../../docs/images/system-network.png';
-import sysProcesses from '../../../docs/images/system-processes.png';
+// Renders of the three builds (Blender, Cycles): the screens on them
+// are paneld's own screenshots of the examples.
+import rackRender from '../../../docs/images/render-rack.png';
+import deckRender from '../../../docs/images/render-deck.png';
+import wallRender from '../../../docs/images/render-wall.png';
+import homelabShot from '../../../docs/images/homelab-overview.png';
+import deckShot from '../../../docs/images/stream-deck-live.png';
+import homeShot from '../../../docs/images/smart-home-home.png';
 
-const themes = { light: paperTheme, dark: blueprintTheme };
+const themes = { light: dayTheme, dark: nightTheme };
 
-// FIG. 1: parts of the homelab screen (800x480 pixels) and the config
-// block behind each. `x, y, w, h` outline the part; the leader runs
-// from (`fx`, `fy`) on it to the numeral in the right margin at `ny`.
-const parts = [
-  { ref: 10, x: 614, y: 15, w: 102, h: 33, fx: 700, fy: 15, ny: 31, kind: 'alert', name: 'pool_degraded', text: 'A banner while a storage pool is degraded, until someone acknowledges it.' },
-  { ref: 20, x: 621, y: 62, w: 163, h: 94, fx: 784, fy: 109, ny: 120, kind: 'source', name: 'services', text: 'One tile per service, from a command run every 30 seconds.' },
-  { ref: 30, x: 8, y: 150, w: 68, h: 56, fx: 76, fy: 178, ny: 280, kind: 'page', name: 'overview', text: 'The page itself, Overview in the side bar: which values it shows and where.' },
-  { ref: 40, x: 563, y: 347, w: 221, h: 53, fx: 784, fy: 380, ny: 410, kind: 'action', name: 'reboot_router', text: 'What the button does: asks for the PIN, then runs the command.' },
-];
-
-const examples = [
+// Each usecase: a build, the example config behind it, its blocks
+// (blocks of that config, with the lines of the excerpt they sit on)
+// and the setup. Excerpts are copied from the example files.
+const cases = [
   {
-    id: 'homelab', fig: '3A', name: 'Homelab rack',
-    about: 'Services at a glance, VMs you start and stop behind a PIN, storage pools, a latency chart and alerts.',
-    run: 'paneld -c examples/homelab/paneld.conf',
-    shots: [
-      { img: homelabOverview, alt: 'Homelab overview: eight service tiles, host stats and three buttons' },
-      { img: homelabVms, alt: 'Homelab VMs page: virtual machines with start and stop buttons' },
-      { img: homelabStorage, alt: 'Homelab storage page: storage pools with usage bars' },
-      { img: homelabPin, alt: 'Homelab PIN keypad asking for the PIN before an action' },
+    id: 'rack', example: 'homelab', name: 'The mini rack',
+    render: rackRender, renderAlt: 'A small black 3D-printed 10 inch rack on an oak desk: two network switches, a 5 inch screen showing paneld\'s homelab overview, a patch panel and a vent',
+    shot: homelabShot, shotAlt: 'The homelab overview screen: service tiles, host stats and three buttons',
+    intro: 'A 10 inch rack on your desk, with a 5 inch screen in the top shelf. It shows every service, virtual machine and disk at a glance, and the red button reboots the router once you type the PIN.',
+    reqs: 'one 800 x 480 screen in a 10 inch rack',
+    blocks: [
+      { lines: [1, 5], name: 'source services', text: 'the list of your services, read every 30 seconds' },
+      { lines: [7, 11], name: 'source pools', text: 'the health of your disk pools, read every 5 minutes' },
+      { lines: [13, 20], name: 'action reboot_router', text: 'a button that asks for the PIN, then asks again, then runs' },
+      { lines: [22, 26], name: 'alert pool_degraded', text: 'a banner on every page while a disk pool is unhealthy' },
     ],
-    label: 'The red button at the bottom',
-    code: `button {
-    icon   = refresh
-    label  = Reboot router
-    on_tap = reboot_router
-    class  = danger
+    setup: [
+      'Download paneld and unpack it with the examples.',
+      'Run it on your computer with the demo data: <code>paneld -c examples/homelab/paneld.conf</code>',
+      'Swap each demo command for the real one written above it in the file: curl to Proxmox, ssh to the NAS.',
+      'Copy the folder to the Pi and start the service.',
+    ],
+    code: `source services {
+    poll  = 30s
+    run   = cat demo/services.json
+    parse = json
+}
+
+source pools {
+    poll  = 5m
+    run   = cat demo/pools.json
+    parse = json
+}
+
+action reboot_router {
+    title   = Reboot the router
+    pin     = true
+    confirm = Reboot the router? The internet drops for about two minutes.
+    run     = sleep 2
+    busy    = Rebooting
+    done    = Router is rebooting
+}
+
+alert pool_degraded {
+    when     = {{ sources.pools.value.exists(p, p.health != 'ONLINE') }}
+    severity = critical
+    title    = A pool is degraded
+}`,
+    credit: true,
+  },
+  {
+    id: 'deck', example: 'stream-deck', name: 'The stream deck',
+    render: deckRender, renderAlt: 'A self-built stream deck on a leather desk pad next to a keyboard: an angled charcoal box with a 7 inch screen showing paneld\'s scenes, go-live button and bitrate chart',
+    shot: deckShot, shotAlt: 'The stream deck Live page: scene tiles, the end stream button and a bitrate chart',
+    intro: 'A box beside your streaming PC. Switch scenes, go live, start recording and watch the bitrate, on a touch screen of its own, with no browser in between.',
+    reqs: 'one 7 inch screen next to the streaming PC',
+    blocks: [
+      { lines: [1, 5], name: 'source stats', text: 'the stream\'s numbers, read every 2 seconds' },
+      { lines: [7, 15], name: 'action stream_toggle', text: 'the go-live button, which asks first' },
+      { lines: [17, 22], name: 'alert frames_dropping', text: 'a warning when frames drop for 6 seconds' },
+    ],
+    setup: [
+      'Run it with the demo data: <code>paneld -c examples/stream-deck/paneld.conf</code>',
+      'Turn on OBS\'s WebSocket server (Tools, WebSocket Server Settings).',
+      'Swap each demo command for the OBS one written above it, such as <code>obs-cmd recording toggle</code>.',
+    ],
+    code: `source stats {
+    poll  = 2s
+    run   = sh demo/stats.sh
+    parse = json
+}
+
+action stream_toggle {
+    confirm = {{ vars.live ? 'End the stream now?' : 'Go live now?' }}
+    run     = sleep 0.6
+    busy    = {{ vars.live ? 'Ending' : 'Going live' }}
+    set {
+        live       = {{ !vars.live }}
+        live_since = {{ now.unix }}
+    }
+}
+
+alert frames_dropping {
+    when     = {{ vars.live && sources.stats.ok && sources.stats.value.dropped > 1.5 }}
+    for      = 6s
+    severity = warning
+    title    = Frames dropping
 }`,
   },
   {
-    id: 'smart-home', fig: '3B', name: 'Smart home',
-    about: 'Clock and weather, scenes, lights, a thermostat and the day\'s solar power, on a warm light theme.',
-    run: 'paneld -c examples/smart-home/paneld.conf',
-    shots: [
-      { img: homeLights, alt: 'Smart home lights page: six rooms with toggles and a brightness slider' },
-      { img: homeHome, alt: 'Smart home page: weather, inside temperature and scene buttons' },
-      { img: homeClimate, alt: 'Smart home climate page: thermostat setpoint' },
-      { img: homeEnergy, alt: 'Smart home energy page: solar power over the day' },
+    id: 'wall', example: 'smart-home', name: 'The wall panel',
+    render: wallRender, renderAlt: 'A white wall panel with a thin brass border on a painted plaster wall, its screen showing paneld\'s smart home page: weather, inside temperature and scene buttons',
+    shot: homeShot, shotAlt: 'The smart home page: weather, inside temperature and scene buttons',
+    intro: 'A panel by the door for the whole house: the weather, lights, heating and scenes, talking to Home Assistant. One tap on Evening sets every room.',
+    reqs: 'one 7 inch screen on the wall',
+    blocks: [
+      { lines: [1, 5], name: 'source weather', text: 'the forecast, read every 15 minutes' },
+      { lines: [7, 15], name: 'action scene', text: 'one tap sets the lights of every room' },
+      { lines: [17, 24], name: 'slider', text: 'the living room\'s brightness, under your finger' },
     ],
-    label: 'The brightness slider',
-    code: `slider {
+    setup: [
+      'Run it with the demo data: <code>paneld -c examples/smart-home/paneld.conf</code>',
+      'Set <code>HA_TOKEN</code> and point the <code>ha</code> remote\'s <code>url</code> at your Home Assistant.',
+      'Swap the demo lines for the real ones written above them.',
+    ],
+    code: `source weather {
+    poll  = 15m
+    run   = cat demo/weather.json
+    parse = json
+}
+
+action scene {
+    param name: string
+    set {
+        scene    = {{ name }}
+        living   = {{ name != 'Away' && name != 'Night' }}
+        kitchen  = {{ name == 'Morning' || name == 'Evening' }}
+    }
+    done = {{ name }}
+}
+
+slider {
+    width = 100%
     min   = 5
     max   = 100
     step  = 5
     value = {{ vars.living_lvl }}
-    on_change {
-        set { living_lvl = {{ value }}; living = true }
-    }
-}`,
-  },
-  {
-    id: 'system', fig: '3C', name: 'System monitor',
-    about: 'The machine paneld runs on, read from /proc: gauges, charts with history, top processes. Real data, nothing to set up.',
-    run: 'paneld -c examples/system/paneld.conf',
-    shots: [
-      { img: sysOverview, alt: 'System overview: CPU, memory and disk gauges with host facts' },
-      { img: sysCpu, alt: 'System CPU page: a chart of CPU use over time' },
-      { img: sysNetwork, alt: 'System network page: download and upload charts' },
-      { img: sysProcesses, alt: 'System processes page: the top processes by CPU' },
-    ],
-    label: 'Where the CPU number comes from',
-    code: `source cpu {
-    poll    = 2s
-    run     = sh stats.sh cpu
-    parse   = number
-    history = 10m
-    active  = visible
+    on_change { set { living_lvl = {{ value }}; living = true } }
 }`,
   },
 ];
 
-// What a thumbnail puts up as the large figure: the same webp the page uses.
-const big = new Map<object, string>();
-for (const ex of examples) {
-  for (const shot of ex.shots) big.set(shot, (await getImage({ src: shot.img, width: 800, format: 'webp', quality: 90 })).src);
-}
-
-const claims = [
-  'A touch panel that draws its pages from short, readable config files and redraws only what changed.',
-  'The panel of claim 1, where every value comes from a command you choose: curl, ssh, a script, anything a shell can run.',
-  'The panel of claim 1, where a button runs a command with checked parameters, behind a PIN or a confirmation when you ask for one.',
-  'The panel of claim 1, where an alert raises a banner on every page until someone acknowledges or snoozes it.',
-  'The panel of claim 1, where a broken config never blanks the screen: the last good one stays up and the error names its file, line and column.',
-  'The panel of claim 1, where themes restyle everything, colours, fonts, icons and the frame around the pages, and can switch at night.',
-];
-
-const blocks = [
-  { ref: 100, kind: 'source', say: 'Where a number comes from.', text: 'paneld runs the command every 30 seconds and keeps the answer, here the temperature of the Pi, with an hour of history for a chart.', code: `source cpu_temp {
+// The four kinds of block that make most configs.
+const basics = [
+  { kind: 'source', say: 'Where a number comes from', text: 'paneld runs the command every 30 seconds and keeps the answer, here the temperature of the Pi, with an hour of history for a chart.', code: `source cpu_temp {
     poll    = 30s
     run     = cat /sys/class/thermal/thermal_zone0/temp
     parse   = number
     value   = {{ out / 1000.0 }}
     history = 1h
 }` },
-  { ref: 110, kind: 'action', say: 'What a button does.', text: 'This one asks for the PIN, then for a confirmation, and only then runs the command.', code: `action reboot_nas {
-    title   = Reboot the NAS
-    pin     = true
-    confirm = Reboot the NAS now?
-    run     = ssh nas sudo reboot
-}` },
-  { ref: 120, kind: 'alert', say: 'When to raise a banner.', text: 'It stays on every page until someone acknowledges or snoozes it, and goes into the alert history.', code: `alert too_hot {
-    when     = {{ sources.cpu_temp.value > 70 }}
-    severity = warning
-    title    = The Pi is running hot
-}` },
-  { ref: 130, kind: 'page', say: 'What you see.', text: 'A page is made of building blocks: text, buttons, toggles, sliders, gauges, charts. Anything inside {{ }} is a live value.', code: `page home {
+  { kind: 'page', say: 'What you see', text: 'A page is made of building blocks: text, buttons, toggles, sliders, gauges, charts. Anything inside {{ }} is a live value.', code: `page home {
     title = Home
-    nav   = 1
     text {
         value = CPU {{ round(sources.cpu_temp.value, 1) }} C
     }
     button {
         label  = Reboot NAS
-        icon   = power
         on_tap = reboot_nas
     }
 }` },
+  { kind: 'action', say: 'What a button does', text: 'This one asks for the PIN, then for a confirmation, and only then runs the command.', code: `action reboot_nas {
+    title   = Reboot the NAS
+    pin     = true
+    confirm = Reboot the NAS now?
+    run     = ssh nas sudo reboot
+}` },
+  { kind: 'alert', say: 'When to raise a banner', text: 'It stays on every page until someone acknowledges or snoozes it, and goes into the alert history.', code: `alert too_hot {
+    when     = {{ sources.cpu_temp.value > 70 }}
+    severity = warning
+    title    = The Pi is running hot
+}` },
 ];
 
-const specs = [
-  ['Binary', 'One static file, about 3.5 MB, fonts and icons included'],
-  ['Memory', 'About 5.8 MB resident, with six live sources polling'],
-  ['CPU', 'About 0.2% of one core, averaged over 10 minutes'],
-  ['Start', 'The screen is up about 0.1 s after launch'],
-  ['Drawing', 'A full 800x480 redraw in about 7 ms; page transitions at about 30 frames a second by default'],
-  ['Touch', 'Visible feedback within about 5 ms of a touch'],
-  ['Idle', 'Asleep: no redraws, a wake about once a second for the clocks; the screen dims and turns off when nobody touches it'],
+// Measured on a Raspberry Pi 3B+.
+const label = [
+  ['Program size', '3.5 MB', 'one file, fonts and icons included'],
+  ['Memory', '5.8 MB', 'with six live sources'],
+  ['CPU', '0.2%', 'of one core, over 10 minutes'],
+  ['Start', '0.1 s', 'from launch to the first screen'],
+  ['Full redraw', '7 ms', 'of an 800 x 480 screen'],
+  ['Touch', '5 ms', 'from finger to visible feedback'],
 ];
 ---
 
-<Base title="A touch panel specified in plain files" description="paneld is a fast, tiny native touch panel: pages, live values and buttons that run commands, all set up with short readable config files." current="home">
-  <main id="main" class="land">
-    <section class="hero" aria-labelledby="hero-title">
-      <figure class="fig1" data-active="">
-        <div class="plate">
-          <Image src={homelabOverview} alt="The homelab example: an alert badge, eight service tiles, a row of host stats and three buttons, the last one Reboot router" widths={[800, 1200]} sizes="(max-width: 900px) 100vw, 760px" quality={90} loading="eager" />
-          <svg class="leaders" viewBox="0 0 920 480" preserveAspectRatio="none" aria-hidden="true">
-            {parts.map((p) => (
-              <g class="part" data-ref={p.ref}>
-                <rect x={p.x} y={p.y} width={p.w} height={p.h} />
-                <path d={`M${p.fx} ${p.fy} C ${p.fx + 30} ${Math.min(p.fy, p.ny) - (p.ref === 10 ? 14 : 0)}, ${812} ${p.ny}, ${852} ${p.ny}`} pathLength="1" />
-              </g>
-            ))}
-          </svg>
-          {parts.map((p) => (
-            <span class="numeral" data-ref={p.ref} style={`top: ${(p.ny / 480) * 100}%`} aria-hidden="true">{p.ref}</span>
-          ))}
+<Base title="Touch panels from plain text" description="paneld is a fast, tiny touch panel for a Raspberry Pi or any Linux PC: pages, live values and buttons that run commands, all set up in short readable text files." current="home">
+  <main id="main">
+    <section class="chapter" aria-labelledby="hero-title">
+      <div class="chapter-in hero">
+        <div class="hero-copy">
+          <h1 id="hero-title">Touch panels, from plain text.</h1>
+          <p class="sub">paneld draws a touch screen and runs your commands when you tap. You describe each panel in a short text file: what to show, where the numbers come from, what each button does.</p>
+          <div class="cta">
+            <a class="btn" href={releases}>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+              Download v{version}
+            </a>
+            <a class="to-cases" href="#cases">See the use cases</a>
+          </div>
+          <p class="fine">For Linux on arm64 and x86_64. Free and open source.</p>
         </div>
-        <figcaption><span class="figno">FIG. 1</span> The homelab example on an 800 x 480 screen.</figcaption>
-      </figure>
-
-      <div class="hero-copy">
-        <h1 id="hero-title">A touch panel specified in plain files.</h1>
-        <p class="sub">Live values and buttons that run commands, on a small touch screen. Every part of the screen is a few readable lines in a text file.</p>
-        <div class="cta">
-          <a class="btn" href={releases}>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
-            Download v{version}
-          </a>
-          <a class="more" href="#description">Learn the config</a>
-        </div>
-        <p class="fine">Linux on arm64 and x86_64. Free and open source, MIT licensed.</p>
+        <aside class="reqs" aria-labelledby="reqs-title">
+          <h2 id="reqs-title">What it takes</h2>
+          <dl>
+            <div><dt>You need</dt><dd>A Raspberry Pi or any Linux PC, a touch screen and a text editor.</dd></div>
+            <div><dt>Nothing else</dt><dd>No browser, no desktop, no runtime to install.</dd></div>
+            <div><dt>Footprint</dt><dd>One 3.5 MB program, about 6 MB of memory.</dd></div>
+          </dl>
+        </aside>
       </div>
-      <ol class="legend" aria-label="Parts of FIG. 1">
-          {parts.map((p) => (
-            <li tabindex="0" data-ref={p.ref}>
-              <span class="ref">{p.ref}</span>
-              <span><code>{p.kind} {p.name}</code> {p.text}</span>
-            </li>
-          ))}
-        </ol>
     </section>
 
-    <section class="band claims" aria-labelledby="claims-title">
-      <div class="side-head">
-        <h2 id="claims-title">Claims</h2>
-        <p>What paneld does, in plain words.</p>
-      </div>
-      <ol class="claim-list">
-        {claims.map((c) => <li>{c}</li>)}
-      </ol>
+    <section class="gallery" aria-label="Three use cases">
+      {cases.map((r, i) => (
+        <a class="tile" href={`#${r.id}`} style={`--i: ${i}`}>
+          <Image src={r.render} alt={r.renderAlt} widths={[480, 800, 1200]} sizes="(max-width: 760px) 100vw, 34vw" quality={82} loading="eager" />
+          <span class="tile-name">{r.name}</span>
+        </a>
+      ))}
     </section>
 
-    <section class="band" id="description" aria-labelledby="desc-title">
-      <div class="side-head">
-        <h2 id="desc-title">Description of a config</h2>
-        <p>A complete config file. Four kinds of block do most of the work; save the file and the screen changes.</p>
-      </div>
-      <figure class="fig2">
-        <div class="listing">
-          {blocks.map((b) => (
-            <div class="block">
-              <span class="ref" aria-hidden="true">{b.ref}</span>
-              <div class="code"><Code code={b.code} lang={paneld} themes={themes} defaultColor={false} /></div>
-              <p class="note"><span class="ref-inline">{b.ref}</span> <strong>{b.say}</strong> {b.text}</p>
-            </div>
-          ))}
-        </div>
-        <figcaption><span class="figno">FIG. 2</span> paneld.conf, a whole config. <a href={docUrl('config-format')}>Learn the config format</a></figcaption>
-      </figure>
-      <p class="after">A mistake never blanks the screen: paneld keeps the last good config and shows the error with its file, line and column.</p>
-    </section>
+    <section class="cases" id="use-cases" aria-labelledby="cases-title">
+      <header class="section-head">
+        <h2 id="cases-title">Three use cases to start from</h2>
+        <p>Each one is an example that ships with paneld. It runs on your computer with demo data, so you can try it before you build anything.</p>
+      </header>
 
-    <section class="band" id="examples" aria-labelledby="ex-title">
-      <div class="side-head">
-        <h2 id="ex-title">Examples</h2>
-        <p>Three configs ship with paneld. These are their real screens.</p>
-      </div>
-      <div class="ex-wrap">
-        <div class="tabs" role="tablist" aria-label="Examples">
-          {examples.map((ex, i) => (
-            <button role="tab" id={`tab-${ex.id}`} aria-controls={`panel-${ex.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}><span class="figno">FIG. {ex.fig}</span> {ex.name}</button>
-          ))}
-        </div>
-        {examples.map((ex, i) => (
-          <div class="example" role="tabpanel" id={`panel-${ex.id}`} aria-labelledby={`tab-${ex.id}`} hidden={i !== 0}>
-            <figure class="shot">
-              <Image src={ex.shots[0].img} alt={ex.shots[0].alt} widths={[640, 800]} sizes="(max-width: 900px) 100vw, 640px" quality={90} data-main />
-              <ul class="thumbs" aria-label={`${ex.name} screens`}>
-                {ex.shots.map((s, j) => (
-                  <li>
-                    <button type="button" class="thumb" aria-pressed={j === 0 ? 'true' : 'false'} data-src={big.get(s)} data-alt={s.alt}>
-                      <Image src={s.img} alt={s.alt} width={160} quality={80} />
-                    </button>
-                  </li>
-                ))}
-              </ul>
+      {cases.map((r, i) => (
+        <article class:list={['usecase', { flip: i % 2 === 1 }]} id={r.id} aria-labelledby={`${r.id}-title`}>
+          <div class="left">
+          <figure class="photo">
+            <Image src={r.render} alt={r.renderAlt} widths={[640, 960, 1400]} sizes="(max-width: 960px) 100vw, 58vw" quality={85} />
+            {r.credit && (
+              <figcaption class="credit">
+                Rack: <a href="https://makerworld.com/en/models/1464819">Lab Rax by Michael Klements</a> on MakerWorld. A render, shown for example purposes only.
+              </figcaption>
+            )}
+            {!r.credit && <figcaption class="credit">A render of a build; the screen shows paneld's own example.</figcaption>}
+          </figure>
+          <div class="cfg" id={`code-${r.id}`}>
+            <p class="cfg-label">From <code>examples/{r.example}/paneld.conf</code>. Point at a block to find it here.</p>
+            <Code code={r.code} lang={paneld} themes={themes} defaultColor={false} />
+            <figure class="onscreen">
+              <Image src={r.shot} alt={r.shotAlt} width={400} quality={85} />
+              <figcaption>On the screen</figcaption>
             </figure>
-            <div class="ex-notes">
-              <p class="about">{ex.about}</p>
-              <p class="excerpt-label">{ex.label}:</p>
-              <div class="excerpt"><Code code={ex.code} lang={paneld} themes={themes} defaultColor={false} /></div>
-              <p class="try">Try it on your computer, with demo data:</p>
-              <pre class="cmd"><code>{ex.run}</code></pre>
-              <a href={`${examplesUrl}/${ex.id}`}>Read the whole file</a>
+          </div>
+          </div>
+          <div class="card">
+            <h3 id={`${r.id}-title`}>{r.name}</h3>
+            <p class="intro">{r.intro}</p>
+            <p class="hw"><strong>Hardware</strong> {r.reqs}</p>
+
+            <h4>Config blocks</h4>
+            <ul class="blocks" data-for={`code-${r.id}`}>
+              {r.blocks.map((g) => (
+                <li tabindex="0" data-from={g.lines[0]} data-to={g.lines[1]}><code>{g.name}</code> <span>{g.text}</span></li>
+              ))}
+            </ul>
+
+            <h4>Setup</h4>
+            <ol class="setup">
+              {r.setup.map((m) => <li set:html={m} />)}
+            </ol>
+
+            <div class="links">
+              <a href={`${examplesUrl}/${r.example}`}>Read the whole config</a>
             </div>
           </div>
-        ))}
-      </div>
+        </article>
+      ))}
     </section>
 
-    <section class="band" id="spec" aria-labelledby="spec-title">
-      <div class="side-head">
-        <h2 id="spec-title">Specification</h2>
-        <p>One native program: no browser, no desktop, nothing else to install. Measured on a Raspberry Pi 3B+.</p>
+    <section class="basics" id="basics" aria-labelledby="basics-title">
+      <header class="section-head">
+        <h2 id="basics-title">The four kinds of block</h2>
+        <p>Almost every panel is made of these four kinds of block. Save the file and the screen changes; a mistake never blanks it, paneld keeps the last good config and tells you the file and line.</p>
+      </header>
+      <dl class="kinds">
+        {basics.map((b) => (
+          <div class="item">
+            <dt>{b.say}</dt>
+            <dd>
+              <p>{b.text}</p>
+              <Code code={b.code} lang={paneld} themes={themes} defaultColor={false} />
+            </dd>
+          </div>
+        ))}
+      </dl>
+      <p class="more"><a class="btn line" href={docUrl('config-format')}>Learn the config, step by step</a></p>
+    </section>
+
+    <section class="facts" aria-labelledby="facts-title">
+      <div class="facts-copy">
+        <h2 id="facts-title">Light enough to share a small Pi</h2>
+        <p>paneld is one native program. It draws straight on the screen, wakes only when something changes, and leaves the Pi free for the rest of your services. Measured on a Raspberry Pi 3B+.</p>
       </div>
-      <table class="spec">
+      <table class="label">
+        <caption>Per panel</caption>
         <tbody>
-          {specs.map(([k, v]) => (<tr><th scope="row">{k}</th><td>{v}</td></tr>))}
+          {label.map(([k, v, note]) => (
+            <tr><th scope="row">{k}<small>{note}</small></th><td>{v}</td></tr>
+          ))}
         </tbody>
       </table>
     </section>
 
-    <section class="band" id="install" aria-labelledby="install-title">
-      <div class="side-head">
-        <h2 id="install-title">Install on a Pi</h2>
-        <p>Three steps. The archive's INSTALL.md has every detail. <a href={docUrl('deploy')}>Full install guide</a></p>
-      </div>
+    <section class="install" id="install" aria-labelledby="install-title">
+      <header class="section-head">
+        <h2 id="install-title">Put it on a Pi</h2>
+        <p>When a use case works on your computer, three steps move it to the Pi. The archive's INSTALL.md has every detail, and so does the <a href={docUrl('deploy')}>install guide</a>.</p>
+      </header>
       <ol class="steps">
         <li>
           <h3>Download it</h3>
           <p>Take the archive for your board from the release page: <strong>aarch64</strong> for a Raspberry Pi 3, 4 or 5 on a 64-bit OS.</p>
-          <a class="btn line" href={releases}>Release v{version}</a>
+          <a class="btn" href={releases}>Release v{version}</a>
         </li>
         <li>
           <h3>Install it</h3>
@@ -297,7 +337,7 @@ sudo install -d -m 0750 -o paneld -g paneld \\
     /etc/paneld /var/lib/paneld`}</code></pre>
         </li>
         <li>
-          <h3>Write a config and start it</h3>
+          <h3>Add a config and start it</h3>
           <p>Copy an example to /etc/paneld/paneld.conf, check it, then turn it on:</p>
           <pre class="cmd"><code>{`sudo -u paneld paneld check -c /etc/paneld/paneld.conf
 sudo systemctl daemon-reload
@@ -309,232 +349,145 @@ sudo systemctl enable --now paneld`}</code></pre>
 </Base>
 
 <script>
-  // FIG. 1: a legend entry and its numeral light the part they name.
-  const fig = document.querySelector<HTMLElement>('.fig1');
-  if (fig) {
-    const set = (ref: string) => { fig.dataset.active = ref; };
-    for (const item of document.querySelectorAll<HTMLElement>('.legend li, .fig1 .numeral, .fig1 .part')) {
-      const ref = item.dataset.ref!;
-      item.addEventListener('mouseenter', () => set(ref));
-      item.addEventListener('mouseleave', () => set(''));
-      item.addEventListener('focus', () => set(ref));
-      item.addEventListener('blur', () => set(''));
+  // An block lights its lines in the usecase's config.
+  for (const list of document.querySelectorAll<HTMLElement>('.blocks')) {
+    const code = document.getElementById(list.dataset.for!);
+    const lines = code ? [...code.querySelectorAll<HTMLElement>('.line')] : [];
+    const light = (item: HTMLElement | null) => {
+      for (const l of lines) l.classList.remove('lit');
+      for (const li of list.querySelectorAll('li')) li.classList.toggle('on', li === item);
+      if (!item) return;
+      const from = Number(item.dataset.from), to = Number(item.dataset.to);
+      lines.slice(from - 1, to).forEach((l) => l.classList.add('lit'));
+    };
+    for (const item of list.querySelectorAll<HTMLElement>('li')) {
+      item.addEventListener('mouseenter', () => light(item));
+      item.addEventListener('focus', () => light(item));
+      item.addEventListener('mouseleave', () => light(null));
+      item.addEventListener('blur', () => light(null));
     }
-  }
-
-  // Example tabs: arrow keys move between them, as tabs do.
-  const tabs = [...document.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
-  const select = (tab: HTMLButtonElement) => {
-    for (const t of tabs) {
-      const on = t === tab;
-      t.setAttribute('aria-selected', String(on));
-      t.tabIndex = on ? 0 : -1;
-      document.getElementById(t.getAttribute('aria-controls')!)!.hidden = !on;
-    }
-  };
-  tabs.forEach((tab, i) => {
-    tab.addEventListener('click', () => select(tab));
-    tab.addEventListener('keydown', (e) => {
-      const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
-      if (!step) return;
-      const next = tabs[(i + step + tabs.length) % tabs.length];
-      select(next);
-      next.focus();
-    });
-  });
-
-  // Screen thumbnails: show the chosen one as the large figure.
-  for (const thumb of document.querySelectorAll<HTMLButtonElement>('.thumb')) {
-    thumb.addEventListener('click', () => {
-      const panel = thumb.closest('.example')!;
-      const main = panel.querySelector<HTMLImageElement>('[data-main]')!;
-      main.removeAttribute('srcset');
-      main.src = thumb.dataset.src!;
-      main.alt = thumb.dataset.alt!;
-      for (const t of panel.querySelectorAll('.thumb')) t.setAttribute('aria-pressed', String(t === thumb));
-    });
   }
 </script>
 
 <style>
-  .land { max-width: 1280px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 48px); }
+  /* Opening band: the copy left, the requirements card right. */
+  .hero { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: clamp(32px, 6vw, 96px); align-items: center; }
+  .hero h1 { font-size: clamp(3rem, 7.4vw, 6rem); line-height: 0.95; letter-spacing: -0.035em; font-weight: 800; max-width: 11ch; }
+  .sub { margin-top: 26px; font-size: clamp(1.125rem, 1.7vw, 1.375rem); line-height: 1.5; max-width: 40ch; }
+  .cta { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 28px; margin-top: 34px; }
+  .chapter .btn { background: #17301f; color: #ffffff; }
+  .chapter .btn:hover { background: #0d1f13; }
+  .to-cases { font: 700 1.125rem/1 var(--display); }
+  .fine { margin-top: 22px; font-size: 0.9375rem; color: var(--on-red-2); }
+  @media (max-width: 860px) { .hero { grid-template-columns: 1fr; } }
 
-  /* FIG. 1 and the claim beside it. */
-  .hero {
-    display: grid;
-    grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
-    grid-template-areas: 'fig copy' 'fig legend';
-    grid-template-rows: auto 1fr;
-    gap: 0 clamp(32px, 4vw, 64px);
-    align-items: start;
-    padding: clamp(32px, 6vh, 64px) 0 clamp(48px, 8vh, 88px);
+  /* Three gallery in a row, edge to edge, rising into place once. */
+  .gallery { display: grid; grid-template-columns: repeat(3, 1fr); }
+  .tile { position: relative; display: block; overflow: hidden; aspect-ratio: 16 / 11; background: var(--blush); }
+  .tile img { width: 100%; height: 100%; object-fit: cover; transition: transform 700ms cubic-bezier(0.16, 1, 0.3, 1); }
+  .tile:hover img { transform: scale(1.03); }
+  .tile-name {
+    position: absolute; left: 16px; bottom: 16px; padding: 8px 14px; border-radius: 999px;
+    background: var(--page); color: var(--ink); font: 700 1rem/1 var(--display); box-shadow: var(--shadow);
   }
-  .fig1 { grid-area: fig; margin: 0; }
-  .hero-copy { grid-area: copy; }
-  .legend { grid-area: legend; }
-  .plate { position: relative; aspect-ratio: 920 / 480; }
-  .plate :global(img) {
-    position: absolute; left: 0; top: 0;
-    width: calc(800 / 920 * 100%); height: 100%;
-    outline: 1px solid var(--line); outline-offset: 6px;
-    filter: grayscale(1) contrast(1.05);
-    transition: filter 400ms var(--ease);
+  @media (prefers-reduced-motion: no-preference) {
+    .tile img { animation: rise 900ms cubic-bezier(0.16, 1, 0.3, 1) both; animation-delay: calc(var(--i) * 110ms); }
+    @keyframes rise { from { transform: translateY(18%) scale(1.06); } to { transform: none; } }
   }
-  .fig1:hover .plate :global(img), .fig1:not([data-active='']) .plate :global(img) { filter: none; }
-  @media (hover: none) { .plate :global(img) { filter: none; } }
-  .leaders { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
-  .leaders rect { fill: none; stroke: none; }
-  .leaders path {
-    fill: none; stroke: var(--line); stroke-width: 1.4;
-    stroke-dasharray: 1; stroke-dashoffset: 1;
-    animation: draw 900ms var(--ease) 200ms forwards;
+  @media (max-width: 760px) {
+    .gallery { grid-template-columns: repeat(3, 78vw); overflow-x: auto; scroll-snap-type: x mandatory; gap: 8px; padding: 8px 16px 0; scrollbar-width: none; }
+    .tile { scroll-snap-align: center; border-radius: var(--radius); }
   }
-  .part:nth-child(2) path { animation-delay: 320ms; }
-  .part:nth-child(3) path { animation-delay: 440ms; }
-  .part:nth-child(4) path { animation-delay: 560ms; }
-  @keyframes draw { to { stroke-dashoffset: 0; } }
-  .numeral {
-    position: absolute; right: 0; transform: translateY(-55%);
-    width: calc(56 / 920 * 100%);
-    font: italic 400 clamp(15px, 1.5vw, 21px) var(--serif);
-    color: var(--ink);
-  }
-  .fig1[data-active='10'] .part[data-ref='10'] rect,
-  .fig1[data-active='20'] .part[data-ref='20'] rect,
-  .fig1[data-active='30'] .part[data-ref='30'] rect,
-  .fig1[data-active='40'] .part[data-ref='40'] rect { stroke: var(--act); stroke-width: 2.5; vector-effect: non-scaling-stroke; }
-  .fig1[data-active='10'] .part[data-ref='10'] path,
-  .fig1[data-active='20'] .part[data-ref='20'] path,
-  .fig1[data-active='30'] .part[data-ref='30'] path,
-  .fig1[data-active='40'] .part[data-ref='40'] path { stroke: var(--act); stroke-width: 2.6; }
-  .fig1[data-active='10'] .numeral[data-ref='10'],
-  .fig1[data-active='20'] .numeral[data-ref='20'],
-  .fig1[data-active='30'] .numeral[data-ref='30'],
-  .fig1[data-active='40'] .numeral[data-ref='40'] { color: var(--act); }
-  .fig1 figcaption { margin-top: 22px; font-size: 16px; color: var(--muted); }
-  .fig1 .figno { display: block; margin-bottom: 2px; font-size: 26px; font-weight: 500; }
-  .figno { font: italic 600 1em var(--serif); color: var(--ink); letter-spacing: 0.02em; margin-right: 6px; }
 
-  .hero h1 { margin: 0 0 18px; font-size: clamp(36px, 3.9vw, 54px); font-weight: 700; line-height: 1.04; letter-spacing: -0.025em; }
-  .sub { margin: 0 0 26px; font-size: 20px; line-height: 1.5; }
-  .cta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; }
-  .more { font: 600 17px var(--sans); }
-  .fine { margin: 14px 0 0; font: 14px var(--sans); color: var(--muted); }
-  .legend { list-style: none; margin: 36px 0 0; padding: 0; border-top: 1px solid var(--line); }
-  .legend li {
-    display: grid; grid-template-columns: 2.6em 1fr; gap: 6px;
-    padding: 11px 0; border-bottom: 1px solid var(--rule);
-    font-size: 16px; line-height: 1.45; cursor: default;
-    transition: background-color 160ms var(--ease);
+  .section-head { max-width: var(--wide); margin: 0 auto; padding: clamp(64px, 9vw, 128px) var(--gutter) clamp(28px, 4vw, 48px); }
+  .section-head h2 { font-size: clamp(2.25rem, 5vw, 3.75rem); max-width: 18ch; }
+  .section-head p { margin-top: 16px; max-width: 58ch; font-size: 1.1875rem; color: var(--ink-2); }
+
+  /* A usecase: the photo large, the card beside it, the config below. */
+  .usecase {
+    max-width: var(--wide); margin: 0 auto clamp(64px, 8vw, 112px); padding: 0 var(--gutter);
+    display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(24px, 4vw, 56px); align-items: start;
   }
-  .legend li:hover, .legend li:focus-visible { background: var(--mark); }
-  .legend li:focus-visible { outline: 2px solid var(--act); outline-offset: -2px; }
-  .legend .ref { font: italic 18px var(--serif); }
-  .legend li:hover .ref, .legend li:focus-visible .ref { color: var(--act); }
-  .legend code { font: 600 14px var(--mono); }
-
-  /* Sections: a heading column and a body column on one hairline. */
-  .band {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 2.6fr);
-    gap: clamp(24px, 4vw, 64px);
-    padding: 40px 0 clamp(56px, 9vh, 96px);
-    border-top: 1px solid var(--line);
+  .usecase.flip { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+  .usecase.flip .left { grid-column: 2; grid-row: 1; }
+  .usecase.flip .card { grid-column: 1; grid-row: 1; }
+  .left { display: grid; gap: clamp(24px, 3vw, 40px); }
+  .card { position: sticky; top: 92px; }
+  .photo { margin: 0; }
+  .photo img { width: 100%; border-radius: var(--radius); box-shadow: var(--shadow); }
+  .credit { margin-top: 10px; font-size: 0.875rem; color: var(--ink-2); }
+  .card h3 { font-size: clamp(2rem, 3.6vw, 3rem); }
+  .intro { margin-top: 14px; font-size: 1.1875rem; }
+  .hw { margin-top: 16px; padding: 10px 14px; background: var(--blush); border-radius: 8px; font-size: 1rem; }
+  .hw strong { font-family: var(--display); margin-right: 6px; }
+  .card h4 { margin-top: 28px; margin-bottom: 10px; font-size: 1.25rem; padding-bottom: 6px; border-bottom: 2px solid var(--red); }
+  .blocks { list-style: none; margin: 0; padding: 0; }
+  .blocks li { display: grid; gap: 2px; padding: 9px 12px; margin: 0 -12px; border-radius: 8px; cursor: default; transition: background-color 200ms cubic-bezier(0.16, 1, 0.3, 1); }
+  .blocks li:hover, .blocks li.on { background: var(--mark); }
+  .blocks code { font-weight: 600; font-size: 0.9375rem; }
+  .blocks span { font-size: 1rem; color: var(--ink-2); }
+  .blocks li.on span, .blocks li:hover span { color: var(--ink); }
+  .setup { margin: 0; padding-left: 0; list-style: none; counter-reset: step; }
+  .setup li { counter-increment: step; position: relative; padding-left: 44px; margin-top: 12px; font-size: 1.0625rem; }
+  .setup li::before {
+    content: counter(step); position: absolute; left: 0; top: -1px; width: 30px; height: 30px; border-radius: 999px;
+    display: grid; place-items: center; background: var(--red); color: var(--on-red); font: 800 0.9375rem/1 var(--display);
   }
-  .side-head h2 { margin: 0 0 10px; font-size: clamp(26px, 2.6vw, 34px); font-weight: 700; line-height: 1.1; letter-spacing: -0.015em; }
-  .side-head p { margin: 0; font-size: 17px; color: var(--muted); max-width: 22em; }
-
-  .claim-list { margin: 0; padding: 0; list-style: none; counter-reset: claim; max-width: 46em; }
-  .claim-list li { counter-increment: claim; display: grid; grid-template-columns: 2.4em 1fr; padding: 4px 0 14px; font-size: 19px; line-height: 1.55; }
-  .claim-list li::before { content: counter(claim) '.'; font: italic 19px var(--serif); color: var(--muted); }
-
-  .fig2 { margin: 0; }
-  .listing { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-  .block {
-    display: grid; grid-template-columns: 3.4em minmax(0, 1fr);
-    gap: 0 24px; align-items: start;
-    padding: 18px 0; border-top: 1px solid var(--rule);
+  .setup :global(code) { background: var(--blush); padding: 0.1em 0.35em; border-radius: 5px; overflow-wrap: anywhere; }
+  .links { margin-top: 24px; font: 700 1.0625rem/1 var(--display); }
+  .cfg { display: grid; gap: 14px; }
+  .cfg-label { font-size: 0.9375rem; color: var(--ink-2); }
+  .cfg-label code { color: var(--ink); }
+  .onscreen { margin: 6px 0 0; max-width: 360px; }
+  .onscreen img { border-radius: 8px; border: 6px solid #111; box-shadow: var(--shadow); }
+  .onscreen figcaption { margin-top: 8px; font-size: 0.875rem; color: var(--ink-2); }
+  @media (max-width: 960px) {
+    .usecase, .usecase.flip { grid-template-columns: 1fr; }
+    .usecase.flip .left, .usecase.flip .card { grid-column: auto; grid-row: auto; }
+    .card { position: static; }
+    .usecase .card { order: 0; }
+    .usecase .left { display: contents; }
+    .photo { order: -1; }
+    .cfg { order: 1; }
   }
-  .block:first-child { border-top: 0; }
-  .block .ref { font: italic 18px/1.6 var(--serif); padding-top: 2px; }
-  .code :global(pre), .excerpt :global(pre) { margin: 0; overflow-x: auto; font: 14px/1.6 var(--mono); background: transparent !important; }
-  /* The note reads first, its numbered block follows under it. */
-  .block > .ref { grid-column: 1; grid-row: 1; }
-  .note { grid-column: 2; grid-row: 1; margin: 0 0 8px; max-width: 40em; font-size: 17px; line-height: 1.55; }
-  .code { grid-column: 2; grid-row: 2; }
-  .note strong { font-family: var(--sans); font-weight: 600; }
-  .ref-inline { display: none; font: italic 17px var(--serif); }
-  .fig2 figcaption { margin-top: 14px; font-size: 16px; color: var(--muted); }
-  .fig2 figcaption a { margin-left: 8px; font-family: var(--sans); font-weight: 600; }
-  .after { grid-column: 2; margin: 24px 0 0; max-width: 44em; font-size: 18px; }
 
-  .tabs { display: flex; flex-wrap: wrap; gap: 0 28px; margin-bottom: 24px; border-bottom: 1px solid var(--rule); }
-  .tabs button {
-    padding: 8px 0 10px; margin-bottom: -1px;
-    border: 0; border-bottom: 2px solid transparent; background: none; cursor: pointer;
-    font: 500 17px var(--sans); color: var(--muted);
-  }
-  .tabs button:hover { color: var(--ink); }
-  .tabs button[aria-selected='true'] { color: var(--ink); border-bottom-color: var(--ink); }
-  .tabs .figno { color: inherit; }
-  .example { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 40px; }
-  .example[hidden] { display: none; }
-  .shot { margin: 0; }
-  .shot > :global(img) { display: block; width: 100%; height: auto; outline: 1px solid var(--line); outline-offset: 6px; }
-  .thumbs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 26px 0 0; padding: 0; list-style: none; }
-  .thumb { display: block; width: 100%; padding: 3px; border: 1px solid var(--rule); background: var(--paper); cursor: pointer; }
-  .thumb :global(img) { display: block; width: 100%; height: auto; }
-  .thumb:hover { border-color: var(--ink); }
-  .thumb[aria-pressed='true'] { border: 2px solid var(--act); padding: 2px; }
-  .about { margin: 0 0 18px; font-size: 18px; }
-  .excerpt-label { margin: 0 0 6px; font: 600 15px var(--sans); }
-  .excerpt { padding: 12px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-  .try { margin: 20px 0 6px; font: 14px var(--sans); color: var(--muted); }
-  .cmd {
-    margin: 0 0 14px; padding: 4px 0 4px 14px; overflow-x: auto;
-    border-left: 1px solid var(--line);
-    font: 13.5px/1.6 var(--mono);
-  }
-  .ex-notes > a { font: 600 16px var(--sans); }
+  /* The kinds: the four basics as rows, not cards. */
+  .basics { background: var(--blush); padding-bottom: clamp(56px, 8vw, 104px); }
+  .basics .section-head p { color: var(--ink-2); }
+  .kinds { max-width: var(--wide); margin: 0 auto; padding: 0 var(--gutter); display: grid; gap: 0; }
+  .item { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: clamp(20px, 4vw, 56px); padding: 28px 0; border-top: 1px solid var(--rule); }
+  .item dt { font: 750 1.75rem/1.1 var(--display); letter-spacing: -0.02em; }
+  .item dd { margin: 0; display: grid; gap: 14px; }
+  .item dd :global(.astro-code) { background-color: var(--page) !important; }
+  .item dd :global(.astro-code span) { background-color: transparent !important; }
+  .more { max-width: var(--wide); margin: 28px auto 0; padding: 0 var(--gutter); }
+  @media (max-width: 860px) { .item { grid-template-columns: 1fr; } }
 
-  .spec { width: 100%; max-width: 52em; border-collapse: collapse; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
-  .spec th { width: 8em; padding: 12px 16px 12px 0; text-align: left; vertical-align: top; font: 600 16px var(--sans); }
-  .spec td { padding: 12px 0; font-size: 18px; }
-  .spec tr + tr > * { border-top: 1px solid var(--rule); }
+  /* The facts, set as a nutrition label. */
+  .facts { max-width: var(--wide); margin: 0 auto; padding: clamp(64px, 9vw, 128px) var(--gutter) 0; display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: clamp(32px, 6vw, 96px); align-items: center; }
+  .facts h2 { font-size: clamp(2.25rem, 5vw, 3.75rem); max-width: 14ch; }
+  .facts p { margin-top: 18px; font-size: 1.1875rem; color: var(--ink-2); max-width: 46ch; }
+  .label { width: 100%; border-collapse: collapse; border: 3px solid var(--ink); background: var(--page); }
+  .label caption { text-align: left; font: 800 2rem/1 var(--display); letter-spacing: -0.02em; padding: 14px 16px 10px; border: 3px solid var(--ink); border-bottom: 10px solid var(--ink); }
+  .label th, .label td { padding: 10px 16px; border-top: 1px solid var(--ink); vertical-align: baseline; }
+  .label th { text-align: left; font: 700 1.0625rem/1.25 var(--display); }
+  .label th small { display: block; font: 400 0.875rem/1.4 var(--text); color: var(--ink-2); }
+  .label td { text-align: right; font: 800 1.5rem/1 var(--display); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  @media (max-width: 860px) { .facts { grid-template-columns: 1fr; } }
 
-  .steps { margin: 0; padding: 0; list-style: none; counter-reset: step; border-bottom: 1px solid var(--line); }
+  /* Install: three numbered steps. */
+  .steps { max-width: var(--wide); margin: 0 auto; padding: 0 var(--gutter); list-style: none; counter-reset: step; }
   .steps li {
-    counter-increment: step;
-    display: grid; grid-template-columns: minmax(0, 0.75fr) minmax(0, 1.6fr); gap: 0 28px; align-items: start;
-    padding: 16px 0 6px; border-top: 1px solid var(--rule);
+    counter-increment: step; display: grid; grid-template-columns: 44px minmax(0, 4fr) minmax(0, 7fr); grid-template-rows: auto 1fr;
+    column-gap: clamp(16px, 3vw, 40px); row-gap: 8px; align-items: start; padding: 28px 0; border-top: 1px solid var(--rule);
   }
-  .steps li:first-child { border-top-color: var(--line); }
-  .steps li > :not(pre) { grid-column: 1; }
-  .steps li > pre { grid-column: 2; grid-row: 1 / span 3; }
-  .steps li > .btn { justify-self: start; margin-bottom: 12px; }
-  .steps h3 { margin: 0 0 8px; font-size: 20px; font-weight: 600; }
-  .steps h3::before { content: counter(step) '. '; font: italic 400 20px var(--serif); color: var(--muted); }
-  .steps p { margin: 0 0 14px; font-size: 17px; }
-
-  @media (max-width: 1100px) {
-    .hero { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'copy' 'fig' 'legend'; grid-template-rows: auto; }
-    .fig1 { margin-top: 40px; }
-    .legend { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 32px; }
-  }
-  @media (max-width: 900px) {
-    .band { grid-template-columns: minmax(0, 1fr); gap: 20px; }
-    .after { grid-column: 1; }
-    .example { grid-template-columns: minmax(0, 1fr); gap: 28px; }
-    .block { grid-template-columns: minmax(0, 1fr); gap: 8px; }
-    .block > .ref { display: none; }
-    .note, .code { grid-column: 1; grid-row: auto; }
-    .ref-inline { display: inline; }
-    .note { order: -1; }
-    .steps li { grid-template-columns: minmax(0, 1fr); }
-    .steps li > pre { grid-column: 1; grid-row: auto; }
-    .legend { grid-template-columns: minmax(0, 1fr); }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .leaders path { animation: none; stroke-dashoffset: 0; }
+  .steps li::before { content: counter(step); grid-row: 1 / span 2; width: 44px; height: 44px; border-radius: 999px; display: grid; place-items: center; background: var(--red); color: var(--on-red); font: 800 1.25rem/1 var(--display); }
+  .steps h3 { grid-column: 2; font-size: 1.5rem; }
+  .steps p { grid-column: 2; }
+  .steps pre, .steps .btn { grid-column: 3; grid-row: 1 / span 2; }
+  .steps .btn { justify-self: start; }
+  @media (max-width: 960px) {
+    .steps li { grid-template-columns: 44px minmax(0, 1fr); }
+    .steps pre, .steps .btn { grid-column: 1 / -1; grid-row: auto; }
   }
 </style>

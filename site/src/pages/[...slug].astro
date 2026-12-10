@@ -6,7 +6,7 @@ export async function getStaticPaths() {
   const docs = await allDocs();
   return docs.map((doc, i) => ({
     params: { slug: doc.id === 'index' ? 'docs' : doc.id },
-    props: { doc, prev: docs[i - 1], next: docs[i + 1] },
+    props: { doc, prev: docs[i - 1], next: docs[i + 1], n: i + 1 },
   }));
 }
 
@@ -14,28 +14,32 @@ interface Props {
   doc: Doc;
   prev?: Doc;
   next?: Doc;
+  n: number;
 }
 
-const { doc, prev, next } = Astro.props;
-const { title, description, date, updated, tags } = doc.data;
-const html = rewriteLinks(dropRecords(doc.rendered?.html ?? ''), doc);
+const { doc, prev, next, n } = Astro.props;
+const { title, description, date, updated } = doc.data;
+const html = rewriteLinks(dropRecords(doc.rendered?.html ?? ''), doc)
+  // Wide tables scroll inside the text column, not the page.
+  .replace(/<table>/g, '<div class="table-wrap"><table>').replace(/<\/table>/g, '</table></div>');
 ---
 
 <Docs title={title} description={description} current={doc.id}>
-  <article>
-    <header class="post-head">
-      <h1>{doc.id === 'index' ? 'paneld docs' : title}</h1>
+  <header class="chapter doc-head" slot="head">
+    <div class="chapter-in">
+      <h1>{doc.id === 'index' ? 'The paneld docs' : title}</h1>
       <p class="lede">{description}</p>
       <p class="meta">
-        <time datetime={formatDate(date)}>{formatDate(date)}</time>
-        {updated && <span>updated <time datetime={formatDate(updated)}>{formatDate(updated)}</time></span>}
-        {tags.filter((t) => t !== 'paneld').map((t) => <span class="tag">{t}</span>)}
+        <span>Written <time datetime={formatDate(date)}>{formatDate(date)}</time></span>
+        {updated && <span>Updated <time datetime={formatDate(updated)}>{formatDate(updated)}</time></span>}
       </p>
-    </header>
+    </div>
+  </header>
+  <article class="prose-col">
     <div class="prose" set:html={html} />
     <footer class="pager">
-      {prev ? <a class="prev" href={docUrl(prev.id)}><small>Previous</small>{prev.data.title}</a> : <span />}
-      {next && <a class="next" href={docUrl(next.id)}><small>Next</small>{next.data.title}</a>}
+      {prev ? <a class="prev" href={docUrl(prev.id)}><small>Previous chapter</small>{prev.id === 'index' ? 'Overview' : prev.data.title}</a> : <span />}
+      {next && <a class="next" href={docUrl(next.id)}><small>Next chapter</small>{next.data.title}</a>}
     </footer>
   </article>
 </Docs>

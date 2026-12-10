@@ -1,7 +1,7 @@
 ---
 import '../styles/global.css';
-import { allDocs, docUrl, homeUrl } from '../lib/docs';
-import { repo, releases, version } from '../lib/site';
+import { docUrl, homeUrl } from '../lib/docs';
+import { releases, repo, version } from '../lib/site';
 
 interface Props {
   title: string;
@@ -11,9 +11,13 @@ interface Props {
 }
 
 const { title, description, current } = Astro.props;
-const pageTitle = current === 'home' ? `${title} - paneld` : `${title} - paneld docs`;
-// The docs pages are the navigation, numbered as sheets.
-const docs = await allDocs();
+const pageTitle = current === 'home' ? `paneld - ${title}` : `${title} - paneld`;
+const nav = [
+  { href: `${homeUrl()}#use-cases`, label: 'Use cases', on: false },
+  { href: docUrl('config-format'), label: 'Learn the config', on: current === 'config-format' },
+  { href: docUrl('index'), label: 'Docs', on: current !== 'home' && current !== 'config-format' },
+  { href: repo, label: 'GitHub', on: false },
+];
 ---
 
 <!doctype html>
@@ -24,7 +28,7 @@ const docs = await allDocs();
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
     <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#14386c" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#0f1f16" media="(prefers-color-scheme: dark)" />
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
     <link rel="icon" href={`${homeUrl()}favicon.svg`} type="image/svg+xml" />
@@ -39,18 +43,18 @@ const docs = await allDocs();
   <body>
     <a class="skip" href="#main">Skip to content</a>
     <header class="top">
-      <a class="brand" href={homeUrl()} aria-current={current === 'home' ? 'page' : undefined}>paneld</a>
-      <nav aria-label="Docs">
-        <ol>
-          {docs.map((d, i) => (
-            <li><a href={docUrl(d.id)} aria-current={d.id === current ? 'page' : undefined}><span class="no">{i + 1}</span> {d.id === 'index' ? 'Overview' : d.data.title}</a></li>
-          ))}
-        </ol>
+      <a class="brand" href={homeUrl()} aria-current={current === 'home' ? 'page' : undefined}>
+        <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="5" width="30" height="22" rx="5" fill="currentColor" /><rect x="5" y="9" width="22" height="14" rx="2.5" fill="var(--page)" /><circle cx="20.5" cy="16" r="3" fill="var(--ink)" /><rect x="8" y="12.5" width="8" height="2.2" rx="1.1" fill="var(--ink)" /><rect x="8" y="17.3" width="5" height="2.2" rx="1.1" fill="var(--ink)" /></svg>
+        paneld
+      </a>
+      <nav aria-label="Site">
+        <ul>
+          {nav.map((n) => <li><a href={n.href} aria-current={n.on ? 'page' : undefined}>{n.label}</a></li>)}
+        </ul>
       </nav>
-      <a class="gh" href={repo}>GitHub</a>
       <button class="scheme" type="button" aria-label="Switch between light and dark">
-        <svg class="to-dark" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" /></svg>
-        <svg class="to-light" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="4" /><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4" /></g></svg>
+        <svg class="to-dark" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" /></svg>
+        <svg class="to-light" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4" /><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4" /></g></svg>
       </button>
     </header>
     <script is:inline>
@@ -65,10 +69,10 @@ const docs = await allDocs();
     <slot />
     <footer class="foot">
       <div class="foot-in">
-        <span>paneld v{version}, MIT licensed</span>
-        <a href={releases}>Releases</a>
-        <a href={repo}>Source on GitHub</a>
+        <span>paneld v{version}, free and open source (MIT)</span>
+        <a href={releases}>Download</a>
         <a href={docUrl('deploy')}>Install on a Pi</a>
+        <a href={repo}>Source on GitHub</a>
       </div>
     </footer>
   </body>

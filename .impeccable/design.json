@@ -1,411 +1,452 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-10T00:00:00Z",
+  "generatedAt": "2026-12-10T00:00:00Z",
   "title": "Design System: paneld",
   "extensions": {
     "colorMeta": {
-      "act": {
+      "tomato": {
         "role": "primary",
-        "displayName": "Patent Blue",
-        "canonical": "oklch(45.8% 0.205 264)",
-        "cssVar": "--act (light)",
+        "displayName": "Tomato",
+        "canonical": "oklch(55.4% 0.176 34)",
+        "cssVar": "--red (day); chapter bands, discs, markers, state lines",
         "tonalRamp": [
-          "#000036",
-          "#000f6e",
-          "#052da2",
-          "#1d4ece",
-          "#3e73f1",
-          "#6699ff",
-          "#9cc3ff",
-          "#e1efff"
+          "#220000",
+          "#4b0500",
+          "#791b03",
+          "#a93113",
+          "#d1563a",
+          "#eb846c",
+          "#ffb19c",
+          "#ffdece"
         ]
       },
-      "act-ink": {
+      "on-tomato": {
         "role": "primary",
-        "displayName": "Act Ink",
-        "canonical": "oklch(100% 0 0)",
-        "cssVar": "--act-ink (light); text on the solid button",
+        "displayName": "On-Tomato White",
+        "canonical": "oklch(100.0% 0.000 0)",
+        "cssVar": "--on-red; type on the band",
         "tonalRamp": [
           "#0b0b0b",
-          "#242424",
-          "#404040",
-          "#5d5d5d",
-          "#7d7d7d",
-          "#9e9e9e",
-          "#c4c4c4",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#a5a5a5",
+          "#c9c9c9",
           "#eeeeee"
         ]
       },
-      "paper": {
+      "on-tomato-soft": {
+        "role": "primary",
+        "displayName": "On-Tomato Blush",
+        "canonical": "oklch(93.8% 0.033 41)",
+        "cssVar": "--on-red-2; secondary type on the band",
+        "tonalRamp": [
+          "#100907",
+          "#2d221e",
+          "#4e3e38",
+          "#715c54",
+          "#937d75",
+          "#b3a099",
+          "#d5c5c0",
+          "#f7ece7"
+        ]
+      },
+      "herb-ink": {
+        "role": "secondary",
+        "displayName": "Herb Ink",
+        "canonical": "oklch(28.3% 0.044 153)",
+        "cssVar": "--ink and --act (day); text and the solid action",
+        "tonalRamp": [
+          "#060d08",
+          "#1b291f",
+          "#35473a",
+          "#506856",
+          "#708a77",
+          "#96ab9b",
+          "#bdcec1",
+          "#e6f2e9"
+        ]
+      },
+      "herb-ink-soft": {
         "role": "neutral",
-        "displayName": "Paper",
-        "canonical": "oklch(100% 0 0)",
-        "cssVar": "--paper (light)",
+        "displayName": "Herb Ink Soft",
+        "canonical": "oklch(46.1% 0.026 155)",
+        "cssVar": "--ink-2 (day); captions, credits, intros",
+        "tonalRamp": [
+          "#080d09",
+          "#1f2722",
+          "#3a453d",
+          "#57665b",
+          "#77877c",
+          "#9ca9a0",
+          "#c2ccc5",
+          "#e9f1eb"
+        ]
+      },
+      "herb-hover": {
+        "role": "secondary",
+        "displayName": "Herb Hover",
+        "canonical": "oklch(36.4% 0.058 153)",
+        "cssVar": "--act-hover (day)",
+        "tonalRamp": [
+          "#040e07",
+          "#182a1d",
+          "#304937",
+          "#4a6a53",
+          "#6a8c73",
+          "#91ad98",
+          "#b9d0bf",
+          "#e3f4e7"
+        ]
+      },
+      "page": {
+        "role": "neutral",
+        "displayName": "Page",
+        "canonical": "oklch(100.0% 0.000 0)",
+        "cssVar": "--page (day); also the requirements card and photo tile pills",
         "tonalRamp": [
           "#0b0b0b",
-          "#242424",
-          "#404040",
-          "#5d5d5d",
-          "#7d7d7d",
-          "#9e9e9e",
-          "#c4c4c4",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#a5a5a5",
+          "#c9c9c9",
           "#eeeeee"
         ]
       },
-      "paper-2": {
-        "role": "neutral",
-        "displayName": "Paper Tint",
-        "canonical": "oklch(96.4% 0 0)",
-        "cssVar": "--paper-2 (light); inline code only",
+      "blush": {
+        "role": "tertiary",
+        "displayName": "Blush",
+        "canonical": "oklch(95.3% 0.018 43)",
+        "cssVar": "--blush (day); code, boxes, block kinds band",
         "tonalRamp": [
-          "#0b0b0b",
-          "#242424",
-          "#404040",
-          "#5d5d5d",
-          "#7d7d7d",
-          "#9e9e9e",
-          "#c4c4c4",
-          "#eeeeee"
+          "#0e0a09",
+          "#2a2321",
+          "#49403c",
+          "#6a5e5a",
+          "#8c7f7a",
+          "#ada29e",
+          "#d0c7c4",
+          "#f3edea"
         ]
       },
-      "ink": {
-        "role": "neutral",
-        "displayName": "Ink",
-        "canonical": "oklch(19.1% 0 0)",
-        "cssVar": "--ink (light)",
+      "blush-deep": {
+        "role": "tertiary",
+        "displayName": "Blush Deep",
+        "canonical": "oklch(90.6% 0.036 44)",
+        "cssVar": "--blush-2 (day); hover of blush surfaces",
         "tonalRamp": [
-          "#0b0b0b",
-          "#242424",
-          "#404040",
-          "#5d5d5d",
-          "#7d7d7d",
-          "#9e9e9e",
-          "#c4c4c4",
-          "#eeeeee"
-        ]
-      },
-      "muted": {
-        "role": "neutral",
-        "displayName": "Graphite",
-        "canonical": "oklch(48.4% 0.008 107)",
-        "cssVar": "--muted (light)",
-        "tonalRamp": [
-          "#0b0b09",
-          "#242421",
-          "#40403c",
-          "#5e5e59",
-          "#7e7e78",
-          "#9f9f9a",
-          "#c4c4c1",
-          "#eeeeed"
-        ]
-      },
-      "line": {
-        "role": "neutral",
-        "displayName": "Line",
-        "canonical": "oklch(19.1% 0 0)",
-        "cssVar": "--line (light); frames, leaders, section rules",
-        "tonalRamp": [
-          "#0b0b0b",
-          "#242424",
-          "#404040",
-          "#5d5d5d",
-          "#7d7d7d",
-          "#9e9e9e",
-          "#c4c4c4",
-          "#eeeeee"
+          "#110906",
+          "#2e221d",
+          "#4f3e36",
+          "#725b52",
+          "#947c72",
+          "#b5a098",
+          "#d6c5be",
+          "#f8ece6"
         ]
       },
       "rule": {
         "role": "neutral",
-        "displayName": "Quiet Rule",
-        "canonical": "oklch(88.1% 0.007 107)",
-        "cssVar": "--rule (light); rows inside a frame",
+        "displayName": "Rule",
+        "canonical": "oklch(89.5% 0.023 46)",
+        "cssVar": "--rule (day); 1px hairlines",
         "tonalRamp": [
-          "#0b0b0a",
-          "#242421",
-          "#40403c",
-          "#5e5e5a",
-          "#7d7d79",
-          "#9f9f9b",
-          "#c4c4c1",
-          "#eeeeed"
+          "#0f0a08",
+          "#2b2320",
+          "#4a3f3b",
+          "#6c5e57",
+          "#8e7f78",
+          "#afa29c",
+          "#d1c7c2",
+          "#f4ede9"
         ]
       },
-      "mark": {
+      "link-day": {
+        "role": "secondary",
+        "displayName": "Clay Link",
+        "canonical": "oklch(49.5% 0.156 34)",
+        "cssVar": "--link (day); links and focus ring",
+        "tonalRamp": [
+          "#200000",
+          "#480c02",
+          "#732210",
+          "#a23a23",
+          "#c95d45",
+          "#e58973",
+          "#ffb4a2",
+          "#ffe0d2"
+        ]
+      },
+      "lit-day": {
+        "role": "tertiary",
+        "displayName": "Lit",
+        "canonical": "oklch(87.1% 0.056 42)",
+        "cssVar": "--mark (day); config block and config line highlight",
+        "tonalRamp": [
+          "#140804",
+          "#332018",
+          "#563b30",
+          "#7b584a",
+          "#9e786a",
+          "#bd9d91",
+          "#ddc3b9",
+          "#fdeae2"
+        ]
+      },
+      "night-page": {
         "role": "neutral",
-        "displayName": "Highlight Wash",
-        "canonical": "oklch(94.9% 0.020 267)",
-        "cssVar": "--mark (light); active legend row",
+        "displayName": "Night Page",
+        "canonical": "oklch(22.2% 0.028 158)",
+        "cssVar": "--page (night)",
         "tonalRamp": [
-          "#090b10",
-          "#21242c",
-          "#3b404a",
-          "#595e69",
-          "#787d89",
-          "#9a9ea9",
-          "#c1c4cc",
-          "#edeef1"
+          "#070d09",
+          "#1e2822",
+          "#39463e",
+          "#55665c",
+          "#76877d",
+          "#9ba9a0",
+          "#c1cdc5",
+          "#e8f1eb"
         ]
       },
-      "blueprint": {
+      "night-ink": {
         "role": "neutral",
-        "displayName": "Blueprint",
-        "canonical": "oklch(34.6% 0.100 258)",
-        "cssVar": "--paper (dark)",
+        "displayName": "Night Ink",
+        "canonical": "oklch(95.8% 0.009 151)",
+        "cssVar": "--ink and --act (night)",
         "tonalRamp": [
-          "#010a20",
-          "#092348",
-          "#1e3f70",
-          "#385e95",
-          "#597eb6",
-          "#7ea0d3",
-          "#adc6eb",
-          "#e7effc"
+          "#080c09",
+          "#222623",
+          "#3f433f",
+          "#5e635e",
+          "#7f847f",
+          "#a1a7a2",
+          "#c5cbc6",
+          "#eaf0eb"
         ]
       },
-      "blueprint-raised": {
+      "night-ink-soft": {
         "role": "neutral",
-        "displayName": "Blueprint Raised",
-        "canonical": "oklch(39.0% 0.113 259)",
-        "cssVar": "--paper-2 (dark)",
+        "displayName": "Night Ink Soft",
+        "canonical": "oklch(80.1% 0.025 155)",
+        "cssVar": "--ink-2 (night)",
         "tonalRamp": [
-          "#000923",
-          "#05224d",
-          "#183e76",
-          "#335d9c",
-          "#547ebe",
-          "#7aa0d9",
-          "#aac6f0",
-          "#e6effd"
+          "#080c09",
+          "#202722",
+          "#3a453e",
+          "#57655c",
+          "#78877c",
+          "#9ca9a0",
+          "#c2ccc5",
+          "#e9f1eb"
         ]
       },
-      "blueprint-ink": {
-        "role": "neutral",
-        "displayName": "Blueprint Ink",
-        "canonical": "oklch(94.4% 0.026 272)",
-        "cssVar": "--ink (dark)",
-        "tonalRamp": [
-          "#090b11",
-          "#20242e",
-          "#3b3f4d",
-          "#585d6d",
-          "#787d8d",
-          "#999ead",
-          "#c0c4cf",
-          "#edeef2"
-        ]
-      },
-      "blueprint-muted": {
-        "role": "neutral",
-        "displayName": "Blueprint Muted",
-        "canonical": "oklch(80.8% 0.054 266)",
-        "cssVar": "--muted (dark)",
-        "tonalRamp": [
-          "#060b17",
-          "#1b2338",
-          "#333f5b",
-          "#4f5d7d",
-          "#6f7d9d",
-          "#919ebb",
-          "#bac4da",
-          "#ebeef6"
-        ]
-      },
-      "blueprint-line": {
-        "role": "neutral",
-        "displayName": "Blueprint Line",
-        "canonical": "oklch(92.9% 0.034 271)",
-        "cssVar": "--line (dark)",
-        "tonalRamp": [
-          "#080b12",
-          "#1f2331",
-          "#393f51",
-          "#565d71",
-          "#767d91",
-          "#989eb1",
-          "#bfc4d1",
-          "#edeef3"
-        ]
-      },
-      "blueprint-rule": {
-        "role": "neutral",
-        "displayName": "Blueprint Rule",
-        "canonical": "oklch(48.9% 0.101 262)",
-        "cssVar": "--rule (dark)",
-        "tonalRamp": [
-          "#020a20",
-          "#0d2249",
-          "#223e71",
-          "#3d5c96",
-          "#5c7db7",
-          "#819fd4",
-          "#afc5ec",
-          "#e7effc"
-        ]
-      },
-      "blueprint-act": {
+      "night-tomato": {
         "role": "primary",
-        "displayName": "Blueprint White",
-        "canonical": "oklch(100% 0 0)",
-        "cssVar": "--act (dark)",
+        "displayName": "Night Tomato",
+        "canonical": "oklch(51.1% 0.163 34)",
+        "cssVar": "--red (night); chapter bands kept at night",
         "tonalRamp": [
-          "#0b0b0b",
-          "#242424",
-          "#404040",
-          "#5d5d5d",
-          "#7d7d7d",
-          "#9e9e9e",
-          "#c4c4c4",
-          "#eeeeee"
+          "#210000",
+          "#490a00",
+          "#75200c",
+          "#a5371e",
+          "#cc5b41",
+          "#e78771",
+          "#ffb3a0",
+          "#ffdfd1"
         ]
       },
-      "blueprint-mark": {
+      "night-blush": {
+        "role": "tertiary",
+        "displayName": "Night Blush",
+        "canonical": "oklch(28.5% 0.038 161)",
+        "cssVar": "--blush (night)",
+        "tonalRamp": [
+          "#060d09",
+          "#1c2822",
+          "#35473d",
+          "#50685b",
+          "#71897c",
+          "#96ab9f",
+          "#bdcec4",
+          "#e6f2eb"
+        ]
+      },
+      "night-blush-deep": {
+        "role": "tertiary",
+        "displayName": "Night Blush Deep",
+        "canonical": "oklch(34.2% 0.048 158)",
+        "cssVar": "--blush-2 (night)",
+        "tonalRamp": [
+          "#050e08",
+          "#192920",
+          "#31483b",
+          "#4c6958",
+          "#6c8b79",
+          "#93ac9d",
+          "#bbcfc2",
+          "#e4f3e9"
+        ]
+      },
+      "night-rule": {
         "role": "neutral",
-        "displayName": "Blueprint Mark",
-        "canonical": "oklch(41.5% 0.117 258)",
-        "cssVar": "--mark (dark)",
+        "displayName": "Night Rule",
+        "canonical": "oklch(36.3% 0.043 157)",
+        "cssVar": "--rule (night)",
         "tonalRamp": [
-          "#000924",
-          "#02224e",
-          "#153e78",
-          "#305d9f",
-          "#517ec0",
-          "#77a0dc",
-          "#a8c6f1",
-          "#e5effe"
+          "#050d08",
+          "#1b2920",
+          "#34473b",
+          "#4f6858",
+          "#6f8a79",
+          "#95ac9d",
+          "#bccec3",
+          "#e5f2ea"
         ]
       },
-      "blueprint-expr": {
-        "role": "syntax",
-        "displayName": "Expression Amber",
-        "canonical": "oklch(90.1% 0.106 85)",
-        "cssVar": "Shiki blueprint theme only; CEL expressions",
+      "link-night": {
+        "role": "secondary",
+        "displayName": "Night Clay Link",
+        "canonical": "oklch(80.5% 0.114 37)",
+        "cssVar": "--link (night); also serving-card terms at night",
         "tonalRamp": [
-          "#150800",
-          "#361f00",
-          "#583900",
-          "#795700",
-          "#9a782a",
-          "#b89a5b",
-          "#d7c296",
-          "#f5eee0"
+          "#1b0300",
+          "#3f170b",
+          "#672f1e",
+          "#924933",
+          "#b76b54",
+          "#d4927f",
+          "#f1bbab",
+          "#ffe4d8"
+        ]
+      },
+      "lit-night": {
+        "role": "tertiary",
+        "displayName": "Night Lit",
+        "canonical": "oklch(34.7% 0.075 37)",
+        "cssVar": "--mark (night)",
+        "tonalRamp": [
+          "#160603",
+          "#371d15",
+          "#5c372c",
+          "#835345",
+          "#a77465",
+          "#c5998c",
+          "#e4c0b5",
+          "#ffe8e0"
         ]
       }
     },
     "typographyMeta": {
       "display": {
         "displayName": "Display",
-        "purpose": "Landing headline beside FIG. 1 only."
+        "purpose": "Landing hero headline only, max 11ch."
+      },
+      "doc-title": {
+        "displayName": "Doc Title",
+        "purpose": "Doc page headline on its chapter band, max 18ch."
       },
       "headline": {
         "displayName": "Headline",
-        "purpose": "Docs page title, one per sheet."
-      },
-      "section": {
-        "displayName": "Section",
-        "purpose": "Landing section heads in the heading column."
+        "purpose": "Landing section heads."
       },
       "title": {
         "displayName": "Title",
-        "purpose": "Prose h3 and install step heads."
+        "purpose": "Prose h2."
+      },
+      "subtitle": {
+        "displayName": "Subtitle",
+        "purpose": "Prose h3."
       },
       "body": {
         "displayName": "Body",
-        "purpose": "All reading text; docs sheets cap at 68ch."
+        "purpose": "All reading text; tabular numerals; 68ch column."
       },
       "lede": {
         "displayName": "Lede",
-        "purpose": "Muted description under a docs headline."
-      },
-      "numeral": {
-        "displayName": "Reference Numeral",
-        "purpose": "Italic serif numbers that point at parts, claims, steps and index entries."
-      },
-      "figure-label": {
-        "displayName": "Figure Label",
-        "purpose": "FIG. 1, FIG. 2, FIG. 3A in captions and tabs."
+        "purpose": "First paragraph on a chapter band."
       },
       "label": {
         "displayName": "Label",
-        "purpose": "Buttons, nav, tabs, table heads, pager."
+        "purpose": "Terms in the requirements card; sentence case."
       },
-      "running-head": {
-        "displayName": "Running Head",
-        "purpose": "Docs sheet header and sheet count."
+      "action": {
+        "displayName": "Action",
+        "purpose": "Buttons and use case links."
       },
-      "code": {
-        "displayName": "Code",
-        "purpose": "Config and commands."
+      "mono": {
+        "displayName": "Mono",
+        "purpose": "Config and command panels only."
       }
     },
-    "shadows": [],
-    "strokes": [
+    "shadows": [
       {
-        "name": "rule",
-        "value": "1px solid var(--rule)",
-        "purpose": "Rows inside a framed group."
+        "name": "ambient-lift",
+        "value": "0 1px 2px rgb(23 48 31 / 0.08), 0 12px 32px -12px rgb(23 48 31 / 0.25)",
+        "purpose": "Photo photos, screenshots, photo tile-name pills (day). CSS var --shadow."
       },
       {
-        "name": "line",
-        "value": "1px solid var(--line)",
-        "purpose": "Frames, section rules, code-block rules, table heads."
+        "name": "ambient-lift-night",
+        "value": "0 1px 2px rgb(0 0 0 / 0.3), 0 12px 32px -12px rgb(0 0 0 / 0.6)",
+        "purpose": "Same role at night."
       },
       {
-        "name": "current",
-        "value": "2px solid var(--act)",
-        "purpose": "Current or active thing: focus ring (3px offset), active part outline, selected thumbnail."
-      },
-      {
-        "name": "plate",
-        "value": "outline: 1px solid var(--line); outline-offset: 6px",
-        "purpose": "Screenshot frame on a figure plate."
-      },
-      {
-        "name": "leader",
-        "value": "1.4px var(--line); active 2.6px var(--act)",
-        "purpose": "FIG. 1 leader curves."
+        "name": "card-on-band",
+        "value": "0 2px 0 rgb(0 0 0 / 0.08), 0 24px 48px -24px rgb(0 0 0 / 0.45)",
+        "purpose": "The requirements card on the chapter band only."
       }
     ],
     "motion": [
       {
-        "name": "ease",
+        "name": "ease-out",
         "value": "cubic-bezier(0.16, 1, 0.3, 1)",
-        "purpose": "The one easing for all state transitions and the leader draw."
+        "purpose": "The one easing for every transition and the photo tiles' rise."
       },
       {
-        "name": "state",
+        "name": "press",
         "value": "160ms",
-        "purpose": "Button, legend wash colour transitions."
+        "purpose": "Button background and 1px lift."
       },
       {
-        "name": "plate-colour",
-        "value": "400ms",
-        "purpose": "FIG. 1 screenshot leaving grayscale on hover."
-      },
-      {
-        "name": "leader-draw",
-        "value": "900ms, delay 200ms + 120ms per part, once, stroke-dashoffset",
-        "purpose": "Leader lines draw in on load; static under reduced motion."
-      },
-      {
-        "name": "disclosure",
+        "name": "light",
         "value": "200ms",
-        "purpose": "Docs index chevron on phones."
+        "purpose": "Config block and config line highlight."
+      },
+      {
+        "name": "photo tile-zoom",
+        "value": "700ms",
+        "purpose": "Photo scale 1.03 on photo tile hover."
+      },
+      {
+        "name": "photo tile-rise",
+        "value": "900ms, stagger 110ms",
+        "purpose": "Photo tiles rise into place once on load (translateY 18%, scale 1.06 to rest); only with prefers-reduced-motion: no-preference."
       }
     ],
     "breakpoints": [
       {
-        "name": "phone",
-        "value": "600px"
+        "name": "masthead-wrap",
+        "value": "640px"
       },
       {
-        "name": "stack",
+        "name": "photo tiles-scroll",
+        "value": "760px"
+      },
+      {
+        "name": "hero-stack",
+        "value": "860px"
+      },
+      {
+        "name": "docs-chips",
         "value": "900px"
       },
       {
-        "name": "hero",
-        "value": "1100px"
+        "name": "use case-stack",
+        "value": "960px"
       }
     ]
   },
@@ -414,126 +455,134 @@
       "name": "Primary Button",
       "kind": "button",
       "refersTo": "button-primary",
-      "description": "The one decisive action (Download): solid action colour, empties on hover.",
-      "html": "<a class=\"ds-btn\" href=\"#\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>Download v0.1.0</a>",
-      "css": ".ds-btn { display: inline-flex; align-items: center; gap: 10px; padding: 13px 22px; border: 1px solid var(--act, #1747c7); border-radius: 0; background: var(--act, #1747c7); color: var(--act-ink, #fff); font: 600 17px/1.2 var(--sans, 'Archivo Variable', Arial, sans-serif); text-decoration: none; transition: background-color 160ms cubic-bezier(0.16, 1, 0.3, 1), color 160ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-btn svg { width: 18px; height: 18px; flex: none; } .ds-btn:hover { background: transparent; color: var(--act, #1747c7); } .ds-btn:focus-visible { outline: 2px solid var(--act, #1747c7); outline-offset: 3px; }"
+      "description": "The herb-green pill action: Download, Release.",
+      "html": "<a class=\"ds-btn\" href=\"#\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>Download v0.1.0</a>",
+      "css": ".ds-btn { display: inline-flex; align-items: center; gap: 10px; background: var(--act, #17301f); color: var(--act-ink, #fff); font: 700 1.125rem/1 'Bricolage Grotesque Variable', system-ui, sans-serif; letter-spacing: -0.005em; padding: 16px 24px; border-radius: 999px; text-decoration: none; transition: background-color 160ms cubic-bezier(0.16, 1, 0.3, 1), transform 160ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-btn svg { width: 20px; height: 20px; } .ds-btn:hover { background: var(--act-hover, #24472f); transform: translateY(-1px); } .ds-btn:active { transform: none; } .ds-btn:focus-visible { outline: 3px solid var(--link, #a8341a); outline-offset: 3px; }"
     },
     {
       "name": "Line Button",
       "kind": "button",
       "refersTo": "button-line",
-      "description": "Secondary action: hairline frame, inverts to ink on hover.",
-      "html": "<a class=\"ds-btn-line\" href=\"#\">Release v0.1.0</a>",
-      "css": ".ds-btn-line { display: inline-flex; align-items: center; padding: 13px 22px; border: 1px solid var(--line, #141414); border-radius: 0; background: transparent; color: var(--ink, #141414); font: 600 17px/1.2 var(--sans, 'Archivo Variable', Arial, sans-serif); text-decoration: none; transition: background-color 160ms cubic-bezier(0.16, 1, 0.3, 1), color 160ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-btn-line:hover { background: var(--ink, #141414); color: var(--paper, #fff); } .ds-btn-line:focus-visible { outline: 2px solid var(--act, #1747c7); outline-offset: 3px; }"
+      "description": "The quiet pill: a 2px ink ring, blush on hover.",
+      "html": "<a class=\"ds-btn-line\" href=\"#\">Learn the config, step by step</a>",
+      "css": ".ds-btn-line { display: inline-flex; align-items: center; background: transparent; color: var(--ink, #17301f); box-shadow: inset 0 0 0 2px currentColor; font: 700 1.125rem/1 'Bricolage Grotesque Variable', system-ui, sans-serif; padding: 16px 24px; border-radius: 999px; text-decoration: none; transition: background-color 160ms cubic-bezier(0.16, 1, 0.3, 1), transform 160ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-btn-line:hover { background: var(--blush, #fbece6); transform: translateY(-1px); } .ds-btn-line:focus-visible { outline: 3px solid var(--link, #a8341a); outline-offset: 3px; }"
     },
     {
-      "name": "Masthead",
+      "name": "Masthead Navigation",
       "kind": "nav",
-      "refersTo": "masthead",
-      "description": "Brand and three section links over one hairline; current section underlined 2px.",
-      "html": "<header class=\"ds-top\"><a class=\"ds-brand\" href=\"#\">paneld</a><nav><a href=\"#\" aria-current=\"page\"><span class=\"ds-no\">1</span> Overview</a><a href=\"#\"><span class=\"ds-no\">2</span> Requirements</a><a href=\"#\"><span class=\"ds-no\">4</span> Config format</a></nav><span class=\"ds-spacer\"></span><a href=\"#\">GitHub</a></header>",
-      "css": ".ds-top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 28px; padding: 22px 0 16px; border-bottom: 1px solid var(--line, #141414); font: 500 16px var(--sans, 'Archivo Variable', Arial, sans-serif); } .ds-top nav { display: flex; gap: 6px 24px; } .ds-top a { color: var(--ink, #141414); text-decoration: none; } .ds-top a:hover { text-decoration: underline; } .ds-top a:focus-visible { outline: 2px solid var(--act, #1747c7); outline-offset: 3px; } .ds-top a[aria-current='page'] { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; } .ds-brand { font-weight: 700; font-size: 19px; letter-spacing: -0.01em; } .ds-spacer { flex: 1; }"
+      "refersTo": "scheme-toggle",
+      "description": "Brand, links with a red current underline, and the scheme toggle.",
+      "html": "<header class=\"ds-top\"><a class=\"ds-brand\" href=\"#\"><svg viewBox=\"0 0 32 32\" aria-hidden=\"true\"><rect x=\"1\" y=\"5\" width=\"30\" height=\"22\" rx=\"5\" fill=\"currentColor\"/><rect x=\"5\" y=\"9\" width=\"22\" height=\"14\" rx=\"2.5\" fill=\"#fff\"/><circle cx=\"20.5\" cy=\"16\" r=\"3\" fill=\"#17301f\"/><rect x=\"8\" y=\"12.5\" width=\"8\" height=\"2.2\" rx=\"1.1\" fill=\"#17301f\"/><rect x=\"8\" y=\"17.3\" width=\"5\" height=\"2.2\" rx=\"1.1\" fill=\"#17301f\"/></svg>paneld</a><nav><a href=\"#\">Use cases</a><a href=\"#\" aria-current=\"page\">Learn the config</a><a href=\"#\">Docs</a></nav><button class=\"ds-scheme\" aria-label=\"Switch between light and dark\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linejoin=\"round\"/></svg></button></header>",
+      "css": ".ds-top { display: flex; align-items: center; gap: 28px; padding: 0 24px; height: 68px; background: var(--page, #fff); border-bottom: 1px solid var(--rule, #ead8d0); } .ds-brand { display: inline-flex; align-items: center; gap: 10px; font: 800 1.5rem/1 'Bricolage Grotesque Variable', system-ui, sans-serif; letter-spacing: -0.03em; color: var(--ink, #17301f); text-decoration: none; } .ds-brand svg { width: 28px; height: 28px; color: var(--red, #c43e1e); } .ds-top nav { margin-left: auto; display: flex; gap: 24px; } .ds-top nav a { color: var(--ink, #17301f); text-decoration: none; font: 600 1rem/1 'Bricolage Grotesque Variable', system-ui, sans-serif; padding: 8px 2px; border-bottom: 2px solid transparent; } .ds-top nav a:hover { border-bottom-color: var(--rule, #ead8d0); } .ds-top nav a[aria-current='page'] { border-bottom-color: var(--red, #c43e1e); } .ds-scheme { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 999px; border: 0; background: var(--blush, #fbece6); color: var(--ink, #17301f); cursor: pointer; } .ds-scheme:hover { background: var(--blush-2, #f6d9cd); } .ds-scheme svg { width: 20px; height: 20px; } .ds-scheme:focus-visible { outline: 3px solid var(--link, #a8341a); outline-offset: 3px; }"
     },
     {
-      "name": "Example Tabs",
-      "kind": "nav",
-      "refersTo": "tab",
-      "description": "Unboxed tabs on a quiet rule, each led by its italic FIG. label; selected gets a 2px ink underline.",
-      "html": "<div class=\"ds-tabs\" role=\"tablist\"><button role=\"tab\" aria-selected=\"true\"><span class=\"ds-figno\">FIG. 3A</span> Homelab rack</button><button role=\"tab\" aria-selected=\"false\"><span class=\"ds-figno\">FIG. 3B</span> Smart home</button></div>",
-      "css": ".ds-tabs { display: flex; gap: 0 28px; border-bottom: 1px solid var(--rule, #d8d8d3); } .ds-tabs button { padding: 8px 0 10px; margin-bottom: -1px; border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: none; cursor: pointer; font: 500 17px var(--sans, 'Archivo Variable', Arial, sans-serif); color: var(--muted, #5f5f5a); } .ds-tabs button:hover { color: var(--ink, #141414); } .ds-tabs button:focus-visible { outline: 2px solid var(--act, #1747c7); outline-offset: 3px; } .ds-tabs button[aria-selected='true'] { color: var(--ink, #141414); border-bottom-color: var(--ink, #141414); } .ds-figno { font: italic 600 1em var(--serif, 'Source Serif 4 Variable', Georgia, serif); letter-spacing: 0.02em; margin-right: 6px; }"
-    },
-    {
-      "name": "Legend",
+      "name": "Chapter Band with Serving Card",
       "kind": "custom",
-      "refersTo": "legend-entry",
-      "description": "Numbered parts of a figure: italic numeral, mono block name, plain sentence; hover or focus washes the row and turns the numeral blue.",
-      "html": "<ol class=\"ds-legend\"><li tabindex=\"0\"><span class=\"ds-ref\">10</span><span><code>alert pool_degraded</code> A banner while a storage pool is degraded.</span></li><li tabindex=\"0\"><span class=\"ds-ref\">20</span><span><code>source services</code> One tile per service, every 30 seconds.</span></li></ol>",
-      "css": ".ds-legend { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line, #141414); } .ds-legend li { display: grid; grid-template-columns: 2.6em 1fr; gap: 6px; padding: 11px 0; border-bottom: 1px solid var(--rule, #d8d8d3); font: 16px/1.45 var(--serif, 'Source Serif 4 Variable', Georgia, serif); color: var(--ink, #141414); transition: background-color 160ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-legend li:hover, .ds-legend li:focus-visible { background: var(--mark, #e8eefc); } .ds-legend li:focus-visible { outline: 2px solid var(--act, #1747c7); outline-offset: 0; } .ds-ref { font: italic 18px var(--serif, 'Source Serif 4 Variable', Georgia, serif); } .ds-legend li:hover .ds-ref, .ds-legend li:focus-visible .ds-ref { color: var(--act, #1747c7); } .ds-legend code { font: 600 14px var(--mono, 'Source Code Pro Variable', monospace); }"
+      "refersTo": "chapter-band",
+      "description": "The tomato band that opens a page, with the white requirements card laid on it.",
+      "html": "<section class=\"ds-chapter\"><div><h1>Touch panels, from plain text.</h1><p class=\"ds-sub\">Every panel is a short use case in a text file.</p></div><aside class=\"ds-requirements\"><h2>Requirements one touch screen</h2><dl><div><dt>You need</dt><dd>A Raspberry Pi or any Linux PC.</dd></div><div><dt>Weighs</dt><dd>One 3.5 MB program.</dd></div></dl></aside></section>",
+      "css": ".ds-chapter { background: var(--red, #c43e1e); color: var(--on-red, #fff); padding: 48px 32px; display: grid; grid-template-columns: 7fr 4fr; gap: 40px; align-items: center; } .ds-chapter h1 { font: 800 3rem/0.95 'Bricolage Grotesque Variable', system-ui, sans-serif; letter-spacing: -0.035em; margin: 0; max-width: 11ch; } .ds-sub { margin: 20px 0 0; font: 400 1.25rem/1.5 'Atkinson Hyperlegible Next Variable', system-ui, sans-serif; } .ds-requirements { background: var(--page, #fff); color: var(--ink, #17301f); border-radius: 10px; padding: 26px 28px; box-shadow: 0 2px 0 rgb(0 0 0 / 0.08), 0 24px 48px -24px rgb(0 0 0 / 0.45); } .ds-requirements h2 { font: 750 1.5rem/1.05 'Bricolage Grotesque Variable', system-ui, sans-serif; margin: 0 0 14px; } .ds-requirements dl { margin: 0; display: grid; gap: 12px; } .ds-requirements dt { font: 700 0.875rem/1.2 'Bricolage Grotesque Variable', system-ui, sans-serif; letter-spacing: 0.02em; color: var(--red, #c43e1e); } .ds-requirements dd { margin: 2px 0 0; font-size: 1rem; line-height: 1.5; }"
     },
     {
-      "name": "Code Block",
+      "name": "Config block List",
       "kind": "custom",
-      "refersTo": "code-block",
-      "description": "Config between two hairlines, no fill; syntax in ink, only expressions coloured.",
-      "html": "<pre class=\"ds-code\"><code><b>source</b> <i>cpu_temp</i> {\n    poll    <span class=\"ds-p\">=</span> 30s\n    value   <span class=\"ds-p\">=</span> <span class=\"ds-x\">{{ out / 1000.0 }}</span>\n}</code></pre>",
-      "css": ".ds-code { margin: 0; padding: 16px 0; overflow-x: auto; background: transparent; border-top: 1px solid var(--line, #141414); border-bottom: 1px solid var(--line, #141414); border-radius: 0; font: 14px/1.6 var(--mono, 'Source Code Pro Variable', monospace); color: var(--ink, #141414); } .ds-code b { font-weight: 700; } .ds-code i { font-style: italic; } .ds-p { color: var(--muted, #5f5f5a); } .ds-x { color: #1747c7; } @media (prefers-color-scheme: dark) { .ds-x { color: #ffd98a; } }"
+      "refersTo": "config block",
+      "description": "Signature: hovering or focusing an config block lights it and its config lines.",
+      "html": "<ul class=\"ds-config blocks\"><li><code>source services</code><span>the list of your services, read every 30 seconds</span></li><li class=\"on\"><code>action reboot_router</code><span>a button that asks for the PIN</span></li></ul>",
+      "css": ".ds-config blocks { list-style: none; margin: 0; padding: 0 12px; } .ds-config blocks li { display: grid; gap: 2px; padding: 9px 12px; margin: 0 -12px; border-radius: 8px; transition: background-color 200ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-config blocks li:hover, .ds-config blocks li.on { background: var(--mark, #f6c9b8); } .ds-config blocks code { font: 600 0.9375rem/1.4 'Source Code Pro Variable', ui-monospace, monospace; } .ds-config blocks span { font-size: 1rem; color: var(--ink-2, #4d5d52); } .ds-config blocks li:hover span, .ds-config blocks li.on span { color: var(--ink, #17301f); }"
     },
     {
-      "name": "Running Head",
+      "name": "Setup Steps",
       "kind": "custom",
-      "refersTo": "running-head",
-      "description": "Patent sheet header above every docs page: title left, sheet count right.",
-      "html": "<p class=\"ds-running\"><span>paneld docs / Config format</span><span>Sheet 3 of 14</span></p>",
-      "css": ".ds-running { display: flex; justify-content: space-between; gap: 16px; margin: 0; padding-bottom: 8px; border-bottom: 1px solid var(--rule, #d8d8d3); font: 13px var(--sans, 'Archivo Variable', Arial, sans-serif); letter-spacing: 0.04em; font-variant-numeric: tabular-nums; color: var(--muted, #5f5f5a); }"
+      "refersTo": "step-number",
+      "description": "Numbered setup with tomato discs.",
+      "html": "<ol class=\"ds-setup\"><li>Download paneld and unpack it with the examples.</li><li>Run it on your computer with the demo data.</li></ol>",
+      "css": ".ds-setup { margin: 0; padding: 0; list-style: none; counter-reset: step; } .ds-setup li { counter-increment: step; position: relative; padding-left: 44px; margin-top: 12px; font-size: 1.0625rem; line-height: 1.6; } .ds-setup li::before { content: counter(step); position: absolute; left: 0; top: -1px; width: 30px; height: 30px; border-radius: 999px; display: grid; place-items: center; background: var(--red, #c43e1e); color: var(--on-red, #fff); font: 800 0.9375rem/1 'Bricolage Grotesque Variable', system-ui, sans-serif; }"
     },
     {
-      "name": "Docs Index Link",
-      "kind": "nav",
-      "refersTo": "index-link",
-      "description": "Numbered docs index entry; current page ink 600 with its numeral in the action colour.",
-      "html": "<ol class=\"ds-index\"><li><a href=\"#\"><span class=\"ds-no\">1</span><span>Overview</span></a></li><li><a href=\"#\" aria-current=\"page\"><span class=\"ds-no\">2</span><span>Config format</span></a></li></ol>",
-      "css": ".ds-index { list-style: none; margin: 0; padding: 0; font: 15px/1.4 var(--sans, 'Archivo Variable', Arial, sans-serif); } .ds-index a { display: grid; grid-template-columns: 2.4em 1fr; gap: 4px; padding: 5px 0; color: var(--muted, #5f5f5a); text-decoration: none; } .ds-index a:hover { color: var(--ink, #141414); } .ds-index a:focus-visible { outline: 2px solid var(--act, #1747c7); outline-offset: 3px; } .ds-index a[aria-current='page'] { color: var(--ink, #141414); font-weight: 600; } .ds-no { font: italic 15px var(--serif, 'Source Serif 4 Variable', Georgia, serif); } .ds-index a[aria-current='page'] .ds-no { color: var(--act, #1747c7); }"
+      "name": "Code Panel",
+      "kind": "card",
+      "refersTo": "code-panel",
+      "description": "Config on blush, with a lit line.",
+      "html": "<pre class=\"ds-code\"><code><span class=\"ln\"><b>source</b> services {</span>\n<span class=\"ln lit\">    poll = 30s</span>\n<span class=\"ln\">    value = <i>{{ out }}</i></span>\n<span class=\"ln\">}</span></code></pre>",
+      "css": ".ds-code { background: var(--blush, #fbece6); color: var(--ink, #17301f); border-radius: 10px; padding: 18px 20px; margin: 0; overflow-x: auto; font: 400 0.875rem/1.65 'Source Code Pro Variable', ui-monospace, monospace; } .ds-code .ln { display: inline-block; width: calc(100% + 40px); margin: 0 -20px; padding: 0 20px; transition: background-color 200ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-code .lit { background: var(--mark, #f6c9b8); } .ds-code i { font-style: normal; color: #b0361a; } .ds-code b { font-weight: 700; }"
+    },
+    {
+      "name": "Pager Link",
+      "kind": "card",
+      "refersTo": "pager-link",
+      "description": "Previous / next chapter at the end of a doc.",
+      "html": "<a class=\"ds-pager\" href=\"#\"><small>Next chapter</small>Schema</a>",
+      "css": ".ds-pager { display: block; padding: 18px 20px; border-radius: 10px; background: var(--blush, #fbece6); color: var(--ink, #17301f); text-decoration: none; font: 700 1.125rem/1.25 'Bricolage Grotesque Variable', system-ui, sans-serif; max-width: 320px; } .ds-pager:hover { background: var(--blush-2, #f6d9cd); } .ds-pager:focus-visible { outline: 3px solid var(--link, #a8341a); outline-offset: 3px; } .ds-pager small { display: block; font: 400 0.875rem/1.4 'Atkinson Hyperlegible Next Variable', system-ui, sans-serif; color: var(--ink-2, #4d5d52); margin-bottom: 4px; }"
+    },
+    {
+      "name": "Nutrition Label",
+      "kind": "custom",
+      "refersTo": "",
+      "description": "Performance facts set as a food label: the one hard-edged object.",
+      "html": "<table class=\"ds-label\"><caption>Per panel</caption><tr><th>Program size<small>one file, fonts and icons included</small></th><td>3.5 MB</td></tr><tr><th>Touch<small>from finger to visible feedback</small></th><td>5 ms</td></tr></table>",
+      "css": ".ds-label { width: 100%; border-collapse: collapse; border: 3px solid var(--ink, #17301f); background: var(--page, #fff); color: var(--ink, #17301f); } .ds-label caption { text-align: left; font: 800 2rem/1 'Bricolage Grotesque Variable', system-ui, sans-serif; letter-spacing: -0.02em; padding: 14px 16px 10px; border: 3px solid var(--ink, #17301f); border-bottom: 10px solid var(--ink, #17301f); } .ds-label th, .ds-label td { padding: 10px 16px; border-top: 1px solid var(--ink, #17301f); vertical-align: baseline; } .ds-label th { text-align: left; font: 700 1.0625rem/1.25 'Bricolage Grotesque Variable', system-ui, sans-serif; } .ds-label th small { display: block; font: 400 0.875rem/1.4 'Atkinson Hyperlegible Next Variable', system-ui, sans-serif; color: var(--ink-2, #4d5d52); } .ds-label td { text-align: right; font: 800 1.5rem/1 'Bricolage Grotesque Variable', system-ui, sans-serif; white-space: nowrap; font-variant-numeric: tabular-nums; }"
     }
   ],
   "narrative": {
-    "northStar": "The Patent Sheet",
-    "overview": "paneld is presented the way an invention is filed: the real screen is drawn as a figure, numbered leader lines point to its parts, and each number is explained by the config block that makes it. The site is a printed sheet, not a web app. Black ink on white paper with 1px hairlines in light; pale lines on a cyanotype blueprint ground in dark, following the system setting. One blue does the acting. Nothing floats, nothing is rounded, nothing is filled to look like a card.\n\nDensity is that of a technical document read at a desk: a firm grotesk for headings and interface, a book serif for reading, italic serif for reference numerals and FIG. labels, mono for config and commands. Sections sit on hairlines in two columns, a heading column and a body column, like the margins of a specification. The only motion is the leader lines drawing in once on load; everything else is state.\n\nThe world is deliberately not playful (a magnet-board direction was rejected for that) and refuses the stock dev-tool hero of a centred headline, an install command and a row of feature cards.",
+    "northStar": "The Cookbook",
+    "overview": "**Creative North Star: \"The Cookbook\"**\n\nThe site reads like a modern photo cookbook. Each use case is a use case: its render is the plated photo, its config the config blocks and setup. Tomato-red chapter bands open the landing page and every doc page; the rest is a clean white page in deep herb-green ink, with blush as the quiet tint for code, boxes and the block kinds section. At night it is the same book on a deep green page, and the red chapter bands stay.\n\nDensity is generous: wide 1360px frame, big grotesk headings, a 68ch reading column. Character comes from color, photography and the cookbook devices (requirements card, config block list, numbered setup, nutrition label), not from ornament. Light and dark follow the system setting, with a toggle that remembers the choice.",
     "keyCharacteristics": [
-      "White paper and black ink, or blueprint navy and pale lines; one action colour.",
-      "Hairline frames and rules carry all structure; no shadows, no radii, no card fills.",
-      "Reference numerals (10, 20, 100, 110 ...) and FIG. labels in italic serif tie prose to figures.",
-      "Real product screenshots only, framed with an offset hairline like a drawing plate.",
-      "Leader lines draw in once; hover and focus outline parts in the action colour."
+      "Tomato chapter bands with white type head every page (landing hero, each doc).",
+      "White (not cream) page, herb-green ink and herb-green action.",
+      "Blush tint for everything boxed: code, inline code, pager, yield line, block kinds band.",
+      "Full-bleed photo photo tiles; the photo photos carry the only soft shadows.",
+      "Bold warm grotesk for headings and actions, a highly legible sans for reading, mono only for config.",
+      "Pill buttons and numbered red discs; 10px corners on panels."
     ],
     "rules": [
       {
-        "name": "The One Action Rule",
-        "body": "Each sheet has one action colour: Patent Blue on paper, white on blueprint. It means \"you can act here\" or \"this is the part being pointed at\". No second accent exists outside syntax.",
+        "name": "The Chapter Page Rule",
+        "body": "Tomato is a full-width band that opens a page, never a tint or a card fill. A page has one band, at the top; the rest of the color budget is herb and blush.",
         "section": "colors"
       },
       {
-        "name": "The Two Sheets Rule",
-        "body": "Light and dark are the same drawing printed twice, switched only by prefers-color-scheme through the same custom properties. Every new token needs both values.",
+        "name": "The Herb Action Rule",
+        "body": "The action is always herb green on a red band, in both schemes: the chapter button stays `herb-ink` with white text even when the night action inverts elsewhere.",
         "section": "colors"
       },
       {
-        "name": "The Syntax-Only Amber Rule",
-        "body": "Expression Amber lives inside highlighted code on blueprint and nowhere else: not on links, buttons, borders or text.",
+        "name": "The Blush Box Rule",
+        "body": "Anything boxed sits on blush, never on gray and never on a full-black block. On a blush section, nested code panels switch to the page color.",
         "section": "colors"
       },
       {
-        "name": "The Italic Numeral Rule",
-        "body": "Every reference number, claim number, step number and FIG. label is set in italic serif. Numbers that point at something are never set in the grotesk.",
+        "name": "The Grotesk Speaks, The Sans Reads Rule",
+        "body": "Bricolage sets anything you scan or press (headings, nav, buttons, step numbers, table heads, label figures); Atkinson sets anything you read. Mono appears only where the text is config or a command.",
         "section": "typography"
       },
       {
-        "name": "The Sans States, Serif Explains Rule",
-        "body": "Headings and interface in Archivo; anything you read as sentences in Source Serif 4. A bold lead-in inside serif prose switches to Archivo 600.",
+        "name": "The No Uppercase Rule",
+        "body": "Nothing is set in uppercase or tracked caps; labels are sentence case at small size with at most 0.02em tracking.",
         "section": "typography"
       },
       {
-        "name": "The Line Weight Rule",
-        "body": "Hierarchy of containment is said with stroke weight and tone only: rule (quiet), line (frame), 2px action (current). Never with a shadow, blur or raised surface.",
+        "name": "The Photo tile Rule",
+        "body": "Shadows belong to photographs and to paper laid on the red band. Panels, code, buttons and pager links stay flat.",
         "section": "elevation"
       }
     ],
     "dos": [
-      "Do set every reference numeral, claim number, step number and FIG. label in italic Source Serif 4.",
-      "Do frame groups with a 1px Line hairline and split their rows with 1px Quiet Rules.",
-      "Do keep code blocks unfilled between top and bottom hairlines, highlighted with the paper / blueprint themes.",
-      "Do give every new colour token a paper value and a blueprint value on the same custom property.",
-      "Do use only real screenshots made by paneld itself (`paneld shot`), framed with a 1px outline offset 6px.",
-      "Do mark the current or active thing with a 2px stroke in the action colour.",
-      "Do keep motion to the one-time leader draw and short state transitions (160ms, cubic-bezier(0.16, 1, 0.3, 1)), all off under reduced motion."
+      "**Do** open every page with one full-width tomato chapter band carrying the page's headline in white.",
+      "**Do** put code, quotes, table heads and pager links on blush with 10px corners.",
+      "**Do** keep the action herb green with white type on the red band, in both schemes.",
+      "**Do** use tomato discs for any numbered sequence (setup, install, steps).",
+      "**Do** lay reference content as rows divided by 1px rules rather than as card grids.",
+      "**Do** define every color for both schemes through the shared custom properties; check secondary text on the band at 4.5:1.",
+      "**Do** keep the photo tiles' rise (900ms, staggered 110ms, reduced-motion safe) as the only entrance motion; hover feedback stays under 200ms except the 700ms photo zoom."
     ],
     "donts": [
-      "Don't use box shadows, blurs or raised surfaces for depth.",
-      "Don't round corners anywhere (0px).",
-      "Don't put fills behind code blocks or wrap content in filled cards.",
-      "Don't introduce a second accent; Expression Amber stays inside blueprint syntax.",
-      "Don't build a centred dev-tool hero with an install command and a feature card row.",
-      "Don't use illustrations, stock imagery or generated rasters; the product draws its own figures.",
-      "Don't put playful devices (tilts, stickers, bouncy motion) on the sheet."
+      "**Don't** use tomato as a tint, a card fill or a text color for body copy; it is a band, a disc, a marker or a 2px state line.",
+      "**Don't** put code on gray or in a full-black block.",
+      "**Don't** set labels or headings in uppercase or tracked caps, or add small labels above headings.",
+      "**Don't** shadow flat UI (buttons, panels, pager links); shadows are for photos and paper on the band.",
+      "**Don't** use mono outside config, commands and code names.",
+      "**Don't** switch to cream or off-white paper; the day page is pure white."
     ]
   }
 }
