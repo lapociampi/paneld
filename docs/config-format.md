@@ -2,7 +2,7 @@
 title: "Config format"
 description: "The hypr-style syntax of paneld config files."
 date: 2026-10-29
-updated: 2026-12-10
+updated: 2026-12-11
 tags: [paneld, config]
 series: paneld
 order: 3
@@ -10,7 +10,7 @@ seo_title: "Config format: write a touch panel in plain text"
 seo_description: "How a paneld config file is written: blocks, variables, CEL expressions, value types and commands, with examples. Every error shows file and line."
 ---
 
-v1. A hypr-style format, inspired by hyprlang, Hyprland's classic config language. What goes in it (every section, building block and property) is in [Schema](schema.md).
+paneld configs use a hypr-style format (v1), modeled on hyprlang, the config language of Hyprland. This page covers the syntax. [Schema](schema.md) lists every section, building block and property you can write with it.
 
 ## Example
 
@@ -79,7 +79,7 @@ page home {
 
 - One main file, `/etc/paneld/paneld.conf` by default, `--config <path>` to change it.
 - `include = <path>` loads another file at that point. Paths are relative to the including file; `*` globs are allowed and load in sorted order. An include cycle or a missing non-glob file is an error.
-- Files are read in order, top to bottom, includes inline. Order matters only for options and `$vars` (below).
+- Files are read top to bottom, with each include read where it appears. Order matters only for options and `$vars` (below).
 
 ## Lines
 
@@ -108,7 +108,7 @@ page home {
 
 - `$name = value` defines a constant; `$name` anywhere later is replaced by its text before anything else is parsed. `$$` is a literal `$`.
 - A variable must be defined before it is used (in load order).
-- For hosts, URLs, sizes, colors shared between files. Secrets are not variables: they use `secret` items (never written in the config).
+- Use them for hosts, URLs, sizes and colors shared between files. Secrets are not variables: they use `secret` items, and their values are never written in the config.
 
 ## Expressions
 
@@ -129,7 +129,7 @@ page home {
 | duration | `500ms`, `30s`, `2m`, `1h`, `1d`, `1w`, `1 month`, `1y` (a month is 30 days, a year 365) |
 | size | `120` (px), `50%`, `grow` |
 | bytes | `512`, `64KiB`, `1MiB` |
-| color | `#rgb`, `#rrggbb`, `#rrggbbaa` (`aa` is the alpha: `#ffffff80` is half see-through white), or the name of a token of the active theme or a built-in one (`accent`, `track`) that is, or names, a hex color. An action param of type `color` takes a hex only |
+| color | `#rgb`, `#rrggbb`, `#rrggbbaa` (`aa` is the opacity: `#ffffff80` is half-transparent white), or the name of a token of the active theme or a built-in one (`accent`, `track`) that is, or names, a hex color. An action param of type `color` takes a hex only |
 | list | `[5, 30]` |
 | command | see below |
 | action | an action name, or `none` |
@@ -145,16 +145,16 @@ page home {
 
 - `repeat <name> in {{ list }} { ... }` repeats its body once per item, with the item as `<name>`.
 - `visible = {{ bool }}` on any node shows or hides it.
-- These are the only control flow.
+- There is no other control flow.
 
 ## Errors
 
-- Every error has file, line and column, from the parser, the schema check and the CEL compiler alike.
+- Every error from the parser, the schema check and the CEL compiler has a file, line and column.
 - `paneld check [--config <path>]` checks a config without running it.
 - On reload, an invalid config is rejected as a whole: the last good one stays on screen with an error banner.
-- If no valid config has ever loaded, a built-in error page shows the error and the config path.
+- If no valid config has loaded yet, a built-in error page shows the error and the config path.
 
 ## Editor support
 
-- Syntax highlighting: a TextMate grammar, packaged for VS Code in `editors/vscode` in the repo (its README says how to install it); other editors that read TextMate grammars can use it too.
-- Checking: `paneld check`, which reports every error with file, line and column. A language server only if it proves worth it.
+- Syntax highlighting: a TextMate grammar, packaged for VS Code in the repo's `editors/vscode` (its README explains how to install it). Other editors that read TextMate grammars can use it too.
+- Checking: `paneld check` reports every error with file, line and column. There is no language server yet.

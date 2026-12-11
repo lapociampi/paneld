@@ -2,7 +2,7 @@
 title: "Schema"
 description: "Every item, category, building block and property the config can hold."
 date: 2026-10-29
-updated: 2026-12-10
+updated: 2026-12-11
 tags: [paneld, config, reference]
 series: paneld
 order: 4
@@ -10,7 +10,7 @@ seo_title: "Config reference: every block, source and action"
 seo_description: "Reference for every paneld config item: sources, actions, parameters, pages and building blocks, alerts, reminders, themes, screen and security."
 ---
 
-v1. What can be written in the config: every item, category, building block and property. Syntax: [Config format](config-format.md). Themes: [Themes](themes.md).
+Schema v1: every item, category, building block and property a config can hold. For the syntax, see [Config format](config-format.md); for themes, [Themes](themes.md).
 
 Notation: `name: type = default`. A property marked `expr` can be a `{{ }}` expression that updates live; the others are read once at load.
 
@@ -36,7 +36,7 @@ Notation: `name: type = default`. A property marked `expr` can be a `{{ }}` expr
 | `security` | `security { }` | [14](#14-security) |
 | `app` | `app { }` | [15](#15-app) |
 
-Names: `[a-z][a-z0-9_]*`, one namespace per item kind. A component may not take the name of a building block.
+Names: `[a-z][a-z0-9_]*`, one namespace per item kind. A component cannot use a building block's name.
 
 ## 2. Secrets
 
@@ -61,7 +61,7 @@ var vm: string = ""
 var tab: int = 0
 ```
 
-In expressions: `vars.<name>`. Kept in memory; reset on restart. A reload keeps a value the screen set while the var keeps its name and type; one still at its default takes the new default.
+In expressions: `vars.<name>`. Kept in memory; reset on restart. On reload, a var whose name and type are unchanged keeps the value the screen set; a var still at its default takes the new default.
 
 ## 4. Sources
 
@@ -84,7 +84,7 @@ source cpu_temp {
 | `value` | expr | `out` | Turns `out` into the value |
 | `timeout` | duration | `app:timeout` | Not for streams |
 | `history` | duration | none | Keep past values in memory for charts: numbers, bools and text up to 64 bytes (pick one with `value`); at most 2000 |
-| `active` | `always`, `visible` | `always` | `visible`: poll only while a page that reads it (directly, through a component or the shell) is on screen and the screen is awake; back on screen it runs at once if its last run is 5s old. A page that reads `sources` whole or by a computed name (`sources[x]`) reads them all. A source an alert or an action reads always polls |
+| `active` | `always`, `visible` | `always` | `visible`: poll only while a page that reads it (directly, through a component or the shell) is on screen and the screen is awake; back on screen it runs at once if its last run is at least 5s old. A page that reads `sources` whole or by a computed name (`sources[x]`) reads them all. A source an alert or an action reads always polls |
 | `env { }` | block | | `KEY = value` pairs passed to the command |
 | `cwd` | path | config folder | Working directory |
 
@@ -96,11 +96,11 @@ In expressions, `sources.<name>`:
 | `ok` | bool, last run succeeded; `false` (with `value` null) before the first result, and after a failed run whose output does not parse. A run with no result (timeout, unparseable output, a stream that stopped or cannot start) changes only `ok` and `error`; the rest of the last result stays |
 | `error` | string, stderr or the reason |
 | `at` | timestamp of the last value |
-| `age` | int, whole seconds since `at` (none before the first result); a page that reads it by name (`sources.x.age`, not `sources.x` whole or `sources[n]`) is redrawn on the steps of `ago()` (section 16), not every second; between two steps a page reads the age of the last one (a new `at`, or the page built afresh, takes it again) |
+| `age` | int, whole seconds since `at` (none before the first result); a page that reads it by name (`sources.x.age`, not `sources.x` whole or `sources[n]`) is redrawn on the steps of `ago()` (section 16), not every second; between steps the page shows the age as of the last step (a new `at` or a rebuilt page updates it) |
 | `running` | bool, a run is under way (a poll or a `refresh`; a stream: while its command lives); redrawn as it changes when read by name, like `age` |
 | `history` | list of `{at, value}` |
 
-`ctl` and the `refresh` action step run a source now.
+`ctl` and an action's `refresh` run a source immediately.
 
 ## 5. Actions
 
@@ -140,7 +140,7 @@ action pause_adblock {
 | `done` | string, expr | Shown briefly on success; `output` shows stdout |
 | `failed` | string, expr | Shown on failure (default: stderr) |
 
-Order: params asked, PIN, confirm, `run`, then on success `set`, `goto`, `refresh`, `then`; on failure `else`. While an action runs, further calls of it with the same args are ignored, also across a reload; calls with other args (another row of a `repeat`, a toggle switched back) wait and run in the order they were made. Different actions run side by side, at most `app:max_running` commands at once.
+Order: params asked, PIN, confirm, `run`, then on success `set`, `goto`, `refresh`, `then`; on failure `else`. While an action runs, more calls to it with the same args are ignored, even across a reload. Calls with other args (another row of a `repeat`, a toggle switched back) wait and run in order. Different actions run side by side, at most `app:max_running` commands at once.
 
 `result`: `{ok: bool, code: int, stdout: string, stderr: string, out: <parsed>}`; a remote `http` action adds `status`, the HTTP status of a whole answer (0 for none, or one cut off).
 
@@ -210,10 +210,10 @@ component stat_tile {
 }
 ```
 
-- One root node. Parameters are read by name in expressions. A component sees only its own params and the global roots (section 16, with `page` and `nav`), never the names where it is called (a caller's `repeat` binding or params): pass what it needs as args.
+- One root node. Parameters are read by name in expressions. A component sees only its own params and the global roots (section 16, with `page` and `nav`). It cannot see names from where it is called (the caller's `repeat` binding or params): pass what it needs as args.
 - Using it: `stat_tile { label = CPU; value = {{ sources.cpu_temp.value }} }`. Common node properties (section 8.1) set on the call apply to the root node.
 - Children written inside the call go where the component places `slot { }`. Without a `slot`, children are an error.
-- Library components ship with the program; a config component of the same name replaces one, and the active theme's component replaces both, with the same params ([Themes](themes.md)).
+- Library components ship with the program; a config component with the same name replaces it, and the active theme's component replaces both, with the same params ([Themes](themes.md)).
 
 ## 8. Pages and building blocks
 
@@ -233,7 +233,7 @@ page home {
 | `nav` | int | Position in the navigation; absent: not in it (reached only by `goto`) |
 | body | nodes | The page's content |
 
-The theme's `shell` component wraps every page: header, navigation, alert banner, and a `slot` for the body. The shipped shell's navigation buttons share the width, each with the page's icon and title; with more than 5 pages, a page that has an icon shows only the icon.
+The theme's `shell` component wraps every page: header, navigation, alert banner, and a `slot` for the body. In the shipped shell, the navigation buttons share the width and show each page's icon and title. With more than 5 pages, pages that have an icon show only the icon.
 
 ### 8.1 Common properties (every building block)
 
@@ -270,9 +270,9 @@ The theme's `shell` component wraps every page: header, navigation, alert banner
 | Image | `images/bg.png`, `bg.png contain` | `<path>.png [fit]`, relative to the config folder (in a theme folder's `theme.conf`: to the theme folder), no `..`. Fit: `cover` (default: scaled to fill the node, the middle kept), `contain` (scaled to fit inside, centered, the node's parent shows around it), `fill` (stretched), `tile` (its own size, repeated). Clipped to `radius` |
 | Theme token | `background = sunset` | A token holding any of the above (`sunset = radial #ff8800 #220044`) |
 
-An image is decoded once per drawn size and kept (8 MiB of fitted images, the least recently used unshown ones freed first), so a page drawn again every second does not decode it again; it is box filtered down, scaled up by the nearest pixel (ship it at the size it is drawn). A file must be a PNG of at most twice the screen's pixels (800x480 at least) and 1 Mi pixels (the 4 MiB decoded-image cache); a tiled image is kept once whatever the node's size. `paneld check` checks literal values: the gradient syntax and colors, and that an image file exists, stays in its folder, is a PNG and is within that size (the screen from `display` `width` x `height`). A value from an expression that does not parse is logged once and leaves the node as it was.
+An image is decoded once per drawn size and kept (8 MiB of fitted images, the least recently used unshown ones freed first), so a page redrawn every second does not decode it again. Scaling down uses a box filter and scaling up the nearest pixel, so ship images at the size they are drawn. A file must be a PNG of at most twice the screen's pixels (800x480 at least) and 1 Mi pixels (the 4 MiB decoded-image cache); a tiled image is kept once whatever the node's size. `paneld check` checks literal values: the gradient syntax and colors, and that an image file exists, stays in its folder, is a PNG and is within that size (the screen from `display` `width` x `height`). A value from an expression that does not parse is logged once and leaves the node as it was.
 
-Cost on the Pi (software rendering): a vertical or horizontal gradient costs about what a color does; an angled or radial one is computed per pixel. A value change redraws only the area of the widgets that show it, so a background is paid in full on a navigation, a page transition and a wake, and on a poll only under what changed (a gradient card under a label whose text changed: the label's area of it): measured on x86 ([Themes](themes.md#cost)), the Pi is about 10 times slower.
+Cost on the Pi (software rendering): a vertical or horizontal gradient costs about what a color does; an angled or radial one is computed per pixel. A value change redraws only the area of the widgets that show it, so a background is drawn in full on a navigation, a page transition and a wake, but on a poll only under what changed (for a gradient card under a label whose text changed, only the label's area). Measurements on x86 are in [Themes](themes.md#cost); the Pi is about 10 times slower.
 
 ### 8.2 Layout
 
@@ -318,7 +318,7 @@ Built-in icons: `home`, `settings`, `power`, `refresh`, `ok`, `close`, `plus`, `
 
 Inputs, buttons and the dialogs (PIN, `confirm`, `ask`, notices) are drawn in the theme's colors: `accent` for what is on or chosen (and a button, a keypad's OK, a dialog's buttons), the track for what is off (keys, option rows, a dialog's header), `surface` and `text` for boxes ([Themes](themes.md), "Inputs"). Inputs show the value from their `value` expression; a change runs `on_change` and the display follows the source of `value` (for example a `var` set by the action, or a refreshed source).
 
-`on_change` and `on_submit` take the same forms as `on_tap`: `= action`, `action { args }`, or an inline block. The new value arrives as `value` and `event.value`; in `action { args }` an arg that reads them is evaluated when the event fires. An inline block with action keys (`run`, `pin`, `confirm`, `then`, ...) is an action of its own, gates included; one with only `set { }` just sets.
+`on_change` and `on_submit` take the same forms as `on_tap`: `= action`, `action { args }`, or an inline block. The new value arrives as `value` and `event.value`; in `action { args }` an arg that reads them is evaluated when the event fires. An inline block with action keys (`run`, `pin`, `confirm`, `then`, ...) is an action of its own, gates included; one with only `set { }` just sets the vars.
 
 ## 9. Alerts
 
@@ -354,7 +354,7 @@ alert pi_hot {
 | `title`, `text`, `link` | string expr | `link` can be shown as a QR code |
 | `action` | action call | Optional button on the alert ("Restart") |
 
-A rule sees a source's `age` move with the clock and its `running` with the runs (`sources.x.age`, `sources.x.running`, or the source passed whole).
+In a rule, a source's `age` follows the clock and its `running` follows its runs (`sources.x.age`, `sources.x.running`, or the source passed whole).
 
 `alerts { }` category: `history = 30d`, `snooze = [1d, 1w]`, `source_down = 2m` (after this long a failing source used by an alert raises `source_down:<name>`).
 
@@ -436,7 +436,7 @@ screen {
 | `width`, `height` | int | The panel's size, unrotated, default 800x480. Only `sdl` uses it; `drm` and `fbdev` take the display's own mode |
 | `rotation` | `0`, `90`, `180`, `270` | Default `0`. How far the panel is mounted turned clockwise from its native orientation. Pages lay out in the rotated size (90 on an 800x480 panel: 480x800) and touch turns with the picture. `sdl` opens its window at the rotated size |
 
-The `display` block is read once, at start: a reload (`paneld ctl reload` or a saved file) does not apply changes to it, and logs which keys changed (`paneld: display: rotation changed; restart paneld to apply`). Restart to apply.
+The `display` block is read once, at start: a reload (`paneld ctl reload` or a saved file) does not apply changes to it; it logs which keys changed (`paneld: display: rotation changed; restart paneld to apply`). Restart paneld to apply them.
 
 Without `backend`, the first that fits, logged at start (`paneld: display: ...`):
 
@@ -445,9 +445,9 @@ Without `backend`, the first that fits, logged at start (`paneld: display: ...`)
 3. `fbdev`, when `/dev/fb0` exists.
 4. `sdl`, when the binary has it; else the binary's device backend, which then fails with an error.
 
-Each one that does not open is followed by the next in this list. A `backend` or `device` set in the config is tried first; if it does not open, paneld goes on with the list and shows the error as a warning alert, with the file and line of the key (for example `paneld.conf:12:5`, then what did not open and what is used instead), until a restart. Only when nothing opens does paneld exit with an error.
+If one fails to open, the next one in the list is tried. A `backend` or `device` set in the config is tried first; if it does not open, paneld goes on with the list and shows the error as a warning alert, with the file and line of the key (for example `paneld.conf:12:5`, then what did not open and what is used instead), until a restart. Only when nothing opens does paneld exit with an error.
 
-The default touchscreen is the first device in `/proc/bus/input/devices` with absolute X/Y (`ABS_X`/`ABS_Y` or `ABS_MT_POSITION_X`/`_Y`) and `BTN_TOUCH`, not a touchpad (`INPUT_PROP_POINTER`); one marked as on the screen (`INPUT_PROP_DIRECT`) wins. Mice and keyboards never match. It is looked for once, at start: a touchscreen plugged in later needs a restart, and one that goes away is dropped.
+The default touchscreen is the first device in `/proc/bus/input/devices` with absolute X/Y (`ABS_X`/`ABS_Y` or `ABS_MT_POSITION_X`/`_Y`) and `BTN_TOUCH`, not a touchpad (`INPUT_PROP_POINTER`); one marked as on the screen (`INPUT_PROP_DIRECT`) wins. Mice and keyboards never match. It is detected once, at start: a touchscreen plugged in later needs a restart, and one that goes away is dropped.
 
 Rotation: `fbdev` rotates each drawn area in LVGL's driver; `drm` always draws into one extra upright buffer in ordinary memory (width x height x 4 bytes, 1.5 MB at 800x480) and on each frame copies the areas that changed in this frame and in the frame before (the panel's two buffers take turns, so each is two frames behind) into the panel's buffer, turned when `rotation` is set, up to 8 areas per frame (more are joined into the nearest), never one box around far-apart changes. Touch coordinates are the panel's, as the controller reports them, and LVGL turns them with the picture, so a touch controller mounted the same way as the panel needs no setting. `paneld shot --rotation 90` renders what the panel gets.
 
@@ -478,7 +478,7 @@ Rotation: `fbdev` rotates each drawn area in LVGL's driver; `drm` always draws i
 | `socket` | path | `/run/paneld/ctl.sock` |
 | `shell` | path | none: `run` never uses one unless written |
 
-A page left is kept, hidden, with its objects; going back to it updates it with what changed meanwhile instead of building it again, and it comes back as it was left (scroll position, digits typed into a keypad). Least recently shown pages go first, and those holding background images when the image cache (8 MiB) is full. A reload and a theme switch drop them all.
+A page you leave is kept hidden, with its objects. Going back updates it with what changed in the meantime instead of rebuilding it, and it returns as you left it (scroll position, digits typed into a keypad). The least recently shown pages are dropped first; when the image cache (8 MiB) is full, pages holding background images are dropped too. A reload and a theme switch drop them all.
 
 ## 16. Expression environment
 
@@ -502,7 +502,7 @@ A page left is kept, hidden, with its objects; going back to it updates it with 
 
 Secret values (4 characters or more) are replaced with `****` in everything commands print before it is logged, shown, or put in `result` or a source's value: in parsed output each string, and each number whose digits hold a secret, then once more in the source's `value` (a masked number becomes the text `****`). Shorter secrets, and encoded forms (base64, URL escapes), are not caught. Prefer `env { TOKEN = {{ secrets.token }} }` over putting a secret in `run`: argv items are visible to every local user in `/proc/<pid>/cmdline`, the environment is not.
 
-`now` is the wall clock in local time, taken when the expression is evaluated. The zone is found as libc finds it: `TZ` when set (empty: UTC; a POSIX rule such as `UTC0` or `CET-1CEST,M3.5.0,M10.5.0/3`; else a zone file, `:` in front optional: `Europe/Rome` under `/usr/share/zoneinfo`, or an absolute path), else `/etc/localtime`, else UTC; a zone that does not read is UTC. It is read at start and on reload: after changing the system time zone, reload (`paneld ctl reload`). Night hours and reminders use the same zone. `now` is reserved: a `param` or `repeat` named `now` is a check error.
+`now` is the wall clock in local time, taken when the expression is evaluated. The zone is found as libc finds it: `TZ` when set (empty: UTC; a POSIX rule such as `UTC0` or `CET-1CEST,M3.5.0,M10.5.0/3`; else a zone file, `:` in front optional: `Europe/Rome` under `/usr/share/zoneinfo`, or an absolute path), else `/etc/localtime`, else UTC; a zone that cannot be read falls back to UTC. It is read at start and on reload: after changing the system time zone, reload (`paneld ctl reload`). Night hours and reminders use the same zone. `now` is reserved: a `param` or `repeat` named `now` is a check error.
 
 | Field | Example | Field | Example |
 | --- | --- | --- | --- |
@@ -527,7 +527,16 @@ Redraws: a page whose expressions (its own, its components' and the shell's) rea
 | `sources.x.age` | on the same steps, counted from `x`'s `at` |
 | `now.second`, `now.unix`, or `now` whole (`size(now)`, `now[k]`) | every second |
 
-While the screen sleeps nothing is redrawn; it is drawn as it is on waking. While the user is in the middle of something on the page shown (a finger down: a press, a slider or roller dragged; or a dropdown's list open), what changes (the clock, a new source value) is still shown, except on what the finger holds, what is under it and around it, and the `repeat` item it is in (a finger on a `scroll`'s or the page's background holds nothing of it), and except a change of structure (`repeat` items coming or going, a widget built again): those wait until it ends, then follow at once; a navigation goes ahead. If what changes moves what the finger holds or hides it, the press is cancelled: lifting the finger taps nothing. A change redraws only the widgets that show it, and only where they are: a seconds clock costs one text redrawn each second (about 1.1 ms a tick on the Pi 3B+), and keeps the loop waking each second. What a widget reads is told apart by field: widgets showing `alerts.count` are not touched when an alert is acknowledged or snoozed (`active` and `shown` change), those showing a remote member (`dev.temp`) not when another member of it polls. Prefer `now.time` unless the seconds matter. `ago(t)` counts from `now.unix` (`ago(now.unix)` is `just now`); a page with `ago()` costs one redraw per change of a text it shows, no more.
+While the screen sleeps, nothing is redrawn; on waking, the page is drawn as it is now.
+
+While a finger is down on the page shown (a press, a dragged slider or roller) or a dropdown's list is open, changes such as the clock or a new source value are still shown, with two exceptions:
+
+- changes to what the finger holds, to what is under and around it, and to the `repeat` item it is in (a finger on a `scroll`'s or the page's background holds nothing);
+- changes of structure (`repeat` items coming or going, a widget rebuilt).
+
+These wait until the touch ends, then follow at once. A navigation goes ahead. If a change moves or hides what the finger holds, the press is cancelled and lifting the finger taps nothing.
+
+A change redraws only the widgets that show it, and only their area: a seconds clock costs one text redrawn each second (about 1.1 ms a tick on the Pi 3B+), and keeps the loop waking each second. Reads are tracked per field: widgets showing `alerts.count` are not touched when an alert is acknowledged or snoozed (`active` and `shown` change), and widgets showing a remote member (`dev.temp`) are not touched when another member of it polls. Prefer `now.time` unless the seconds matter. `ago(t)` counts from `now.unix` (`ago(now.unix)` is `just now`); a page with `ago()` costs one redraw per change of a text it shows, no more.
 
 Functions (`paneld check` refuses any other name, or a wrong number of arguments):
 

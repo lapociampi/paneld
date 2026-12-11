@@ -18,7 +18,7 @@ interface Props {
 
 const { doc, prev, next } = Astro.props;
 const { title, description, date, updated, seo_title, seo_description } = doc.data;
-const heading = doc.id === 'index' ? 'The paneld docs' : title;
+const heading = doc.id === 'index' ? 'paneld docs' : title;
 const html = rewriteLinks(dropRecords(doc.rendered?.html ?? ''), doc)
   // Wide tables scroll inside the text column, not the page.
   .replace(/<table>/g, '<div class="table-wrap"><table>').replace(/<\/table>/g, '</table></div>');

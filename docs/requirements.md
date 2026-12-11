@@ -2,7 +2,7 @@
 title: "Requirements"
 description: "What paneld is, what it does and what it deliberately leaves out."
 date: 2026-10-29
-updated: 2026-12-10
+updated: 2026-12-11
 tags: [paneld, requirements]
 series: paneld
 order: 1
@@ -10,7 +10,7 @@ seo_title: "Requirements: what paneld does and leaves out"
 seo_description: "The scope of paneld, a native touch panel for small Linux boards: what it must do, what it leaves to the config, and what is out of scope."
 ---
 
-v1. The exact keys are in [Schema](schema.md); the decisions behind them in [Decisions](decisions/index.md). Points marked `TBD` are still open.
+This page covers v1. The exact keys are in [Schema](schema.md) and the decisions behind them in [Decisions](decisions/index.md). Open points are marked `TBD`.
 
 ## 1. Principle
 
@@ -21,9 +21,9 @@ The program is a generic engine: it draws widgets, runs commands and keeps a lit
 - what every button does;
 - what counts as an alert.
 
-A "Shut down" button runs the shutdown command written in the config. An alert pop-up appears because a command in the config produced it (e.g. `curl` reading an ntfy stream). A different setup means different config files and the same binary.
+A "Shut down" button runs the shutdown command written in the config. An alert appears because a command in the config reported it, for example `curl` reading an ntfy stream. Another setup needs other config files, not another binary.
 
-**Boundary test:** if a feature needs the program to know a service name, an API path or a protocol, it belongs in the config. The only thing the program can do with the outside world is run a command and read its output.
+**Boundary test:** if a feature needs the program to know a service name, an API path or a protocol, it belongs in the config. The program's only contact with the outside world is running a command and reading its output.
 
 ## 2. UI model
 
@@ -34,25 +34,25 @@ A "Shut down" button runs the shutdown command written in the config. An alert p
 
 ### Building blocks
 
-A tree of a small, fixed set of building blocks drawn natively, written in the config format ([Config format](config-format.md), [ADR 0006](decisions/0006-config-format.md)):
+The UI is a tree of building blocks from a small, fixed set, drawn natively and written in the config format ([Config format](config-format.md), [ADR 0006](decisions/0006-config-format.md)):
 
 - layout: `row`, `column`, `grid`, `stack`, `scroll`, `slot` (where a component puts its children);
 - visual: `text`, `icon`, `image`, `rect`, `arc`, `bar`, `line`, `chart`, `qr`, `spinner`;
-- input: any node can take `on_tap` and `on_hold`; plus `button` (shows its action running, done or failed), and `slider`, `toggle`, `select`, `keypad` for values, which take `on_change`.
+- input: `button` (shows its action running, done or failed), and `slider`, `toggle`, `select`, `keypad` for values, which take `on_change`. Any node can also take `on_tap` and `on_hold`.
 
 Every property is stylable: size, padding, colors (from the theme), font, radius, border, opacity.
 
-The building blocks map one to one onto LVGL objects ([ADR 0002](decisions/0002-rust-lvgl.md)), and the drawing code is kept apart from the engine so another renderer stays possible. No raw markup escape hatch.
+Each building block maps to one LVGL object ([ADR 0002](decisions/0002-rust-lvgl.md)). The drawing code is kept separate from the engine, so another renderer remains possible. There is no escape hatch to raw markup.
 
 ### Components
 
 - Named, parameterized pieces of UI built from building blocks or other components, with declared parameters.
 - The built-in widgets (gauge, stat tile, button with status, alert card) are components in a library file written in the same language. Users copy and change them, or write their own, without changing the program.
-- A new building block (a truly new drawing primitive) is a program change; that is the trade for portability and validation.
+- A new building block (a truly new drawing primitive) is a program change; that is the price of portability and validation.
 
 ### Expressions
 
-- `{{ ... }}` only in property values, never as structure. E.g. `color = {{ temp > 70 ? theme.critical : theme.ok }}`.
+- `{{ ... }}` only in property values, never as structure, for example `color = {{ temp > 70 ? theme.critical : theme.ok }}`.
 - The only control flow in the tree: `repeat <name> in {{ list }} { }` and `visible = {{ }}`.
 - The same expression language is used for alert mapping and conditions: CEL ([ADR 0004](decisions/0004-cel.md)).
 
@@ -82,11 +82,11 @@ Every integration is a command: mostly `curl`, also `ssh`, `wakeonlan`, scripts.
 
 - **Form:** an argv list run directly with no shell, or explicitly a shell string (`sh -c`) when pipes are needed.
 - **Inputs:** values from the UI are typed and validated (number range, one of a list, pattern) and reach the command as separate argv items or environment variables, never pasted into a shell string.
-- **Result:** exit code 0 is success, anything else a failure with stderr shown. stdout is the value: text, number or JSON; a field is picked with a path, anything harder is done by `jq` inside the command.
-- **Limits:** a timeout per command (default 10 s), then killed. An action runs once at a time; taps while it runs are ignored.
+- **Result:** exit code 0 is success, anything else a failure with stderr shown. stdout is the value: text, number or JSON. Pick a field with a path; for anything harder, use `jq` inside the command.
+- **Limits:** each command has a timeout (default 10 s) and is killed when it runs out. An action runs once at a time; taps while it runs are ignored.
 - **Privileges:** commands run as the program's own unprivileged user. Anything privileged goes through sudo rules or ssh forced commands set up outside the program.
-- **Environment:** a clean one built for each command, run from the config folder; output size limited; at most a few commands at once ([ADR 0013](decisions/0013-command-runner.md)).
-- **Secrets:** `secret` items that read an environment variable or a file, never written in the config; usable only inside `run` and `env`; masked in logs.
+- **Environment:** each command gets a clean environment and runs from the config folder. Output size is limited, and only a few commands run at once ([ADR 0013](decisions/0013-command-runner.md)).
+- **Secrets:** `secret` items read an environment variable or a file and are never written in the config. They work only inside `run` and `env`, and are masked in logs.
 
 ## 5. Sources
 
@@ -99,17 +99,15 @@ Sources are commands. Components and alerts bind to a source and optionally a fi
 | on demand | when a button or page asks | a connectivity test, a QR code |
 
 - Per source the program keeps the last value, its time and whether the last run failed. Stale and failed values are shown as such.
-- A short in-memory history of polled values for small charts (e.g. the last hour). Longer history comes from a source returning a series. No database.
-
+- Polled values keep a short in-memory history for small charts (for example the last hour). Longer history comes from a source that returns a series. There is no database.
 - A source can poll always or only while a page using it is on screen (`active`).
 - The value is shaped by a `parse` step (text, number, JSON, lines) and a `value` expression; no separate transforms.
 - Sources are named items: any page, component or alert can use the same one.
-
 - A failing poll source retries less and less often; a stream that exits restarts with backoff ([ADR 0013](decisions/0013-command-runner.md)).
 
 ## 6. Actions
 
-- A button runs an action: optionally a question for missing inputs (select, slider, keypad, toggle), the PIN and a confirmation, then the command. It shows running, done or failed, then sets vars, goes to a page or refreshes the sources the config names.
+- A button runs an action. Before the command, the action can ask for missing inputs (select, slider, keypad, toggle), the PIN and a confirmation. The button shows running, then done or failed; afterwards the action can set vars, go to a page or refresh the sources the config names.
 - Actions take typed parameters, so one action serves every item of a list (`on_tap vm_stop { vm = {{ item.id }} }`).
 - Chaining: `then` runs another action on success, `else` on failure.
 - Inputs never hold their own value: a toggle or slider shows its `value` expression (a source or a var) and runs `on_change` when touched. No optimistic UI: the display follows the real state after the action.
@@ -122,14 +120,12 @@ Sources are commands. Components and alerts bind to a source and optionally a fi
 - A poll source can raise an alert from a condition on its value.
 - The program keeps the active list and the history, and handles acknowledge (stays listed, no banner) and snooze (1 day, 1 week).
 - Severity: critical shows a banner and wakes the screen at night; warning shows a banner; info and reminders show a badge.
-- Reminders are scheduled alerts in the config (id, interval, text, link). Done records the date and schedules the next one.
-- A link can be shown as a QR code (e.g. a runbook).
-
+- Reminders are scheduled alerts in the config (id, interval, text, link). Marking one done records the date and schedules the next one.
+- A link can be shown as a QR code (for example a runbook).
 - Alerts have instance ids, so one rule can track many alerts and a repeated event updates the same alert.
 - History is kept for a configured time (`alerts { history = 30d }`).
 - No sound in v1.
-
-- A source feeding alerts that is down raises its own warning alert, so a silent stream is noticed ([ADR 0013](decisions/0013-command-runner.md)).
+- When a source that feeds alerts is down, it raises its own warning alert, so a silent stream gets noticed ([ADR 0013](decisions/0013-command-runner.md)).
 
 ## 8. Screen
 
@@ -139,7 +135,7 @@ Sources are commands. Components and alerts bind to a source and optionally a fi
 
 ## 9. Security
 
-- PIN for the actions the config marks, stored as a hash from a secret; stays unlocked for a short time after entry.
+- PIN for the actions the config marks. It comes from a secret and is stored as a hash; once entered, it stays unlocked for a short time.
 - Confirmation for actions the config marks.
 - Log of every action run: time, action, inputs (secrets masked), result, duration.
 
@@ -167,6 +163,6 @@ Sources are commands. Components and alerts bind to a source and optionally a fi
 - First target: Raspberry Pi 3B+ (arm64, Raspberry Pi OS Lite, no desktop), 800x480 DSI touchscreen, 1GB RAM shared with other services. The Pi 4 and 5 use the same drivers.
 - Builds for arm64, armv7 and x86_64 as static binaries, cross-compiled from a PC.
 - Draws directly on the screen (DRM/KMS or framebuffer), touch from the input devices; no X, Wayland or browser.
-- Starts at boot as a systemd service; recovers by itself after a crash.
+- Starts at boot as a systemd service and restarts by itself after a crash.
 - Runs on a PC for development in an SDL window.
 - Packaging: the binary and a systemd unit. A Docker image is deferred ([Open questions](open-questions.md)).

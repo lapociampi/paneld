@@ -2,7 +2,7 @@
 title: "Deploy"
 description: "Cross-compile paneld for an arm64 Linux board and run it as a systemd service."
 date: 2026-10-30
-updated: 2026-12-10
+updated: 2026-12-11
 tags: [paneld, deploy, pi, systemd]
 series: paneld
 order: 7
@@ -10,13 +10,13 @@ seo_title: "Install paneld on a Raspberry Pi with systemd"
 seo_description: "Cross-compile paneld for a Raspberry Pi (arm64), install it as a systemd service, set a PIN, reach other hosts over ssh and diagnose problems."
 ---
 
-v1. The first target is a Raspberry Pi 3B+ (arm64) running Raspberry Pi OS Lite ([Requirements](requirements.md)), but the same build runs on any Linux board that has `/dev/dri/card*` (DRM/KMS) or `/dev/fb0` (fbdev) and a touchscreen on `/dev/input/event*`.
+The first target is a Raspberry Pi 3B+ (arm64) on Raspberry Pi OS Lite ([Requirements](requirements.md)). The same build runs on any Linux board with `/dev/dri/card*` (DRM/KMS) or `/dev/fb0` (fbdev) and a touchscreen on `/dev/input/event*`.
 
 ## Build toolchain
 
-paneld cross-compiles from a Linux dev box using [`cargo-zigbuild`](https://github.com/rust-cross/cargo-zigbuild). The daemon statically links `musl` libc, so the binary runs on any Linux kernel without a runtime libc version match.
+paneld is cross-compiled on a Linux machine with [`cargo-zigbuild`](https://github.com/rust-cross/cargo-zigbuild). It links `musl` libc statically, so the binary runs on any Linux kernel, whatever libc the board has.
 
-`zig cc` compiles the C parts (LVGL, libdrm); the link uses `rust-lld` (ships with rustup) and Rust's own musl, whose allocator is musl's mallocng. `.cargo/musl-static.toml` sets this up and is passed with `--config`: without it, zig links its own libc, whose malloc (`heap.SmpAllocator`) never gives memory back and lets paneld's RSS grow with every command run.
+`zig cc` compiles the C parts (LVGL, libdrm). The link uses `rust-lld` (shipped with rustup) and Rust's own musl, whose allocator is musl's mallocng. `.cargo/musl-static.toml` sets this up and is passed with `--config`. Without it, zig links its own libc, whose malloc (`heap.SmpAllocator`) never returns memory, so paneld's RSS grows with every command it runs.
 
 ```
 rustup target add aarch64-unknown-linux-musl x86_64-unknown-linux-musl
@@ -26,7 +26,7 @@ cargo install cargo-zigbuild
 
 ## Feature flags
 
-The `lvgl-sys` and `paneld-ui` crates expose Cargo features for the LVGL display backends:
+The `lvgl-sys` and `paneld-ui` crates have a Cargo feature per LVGL display backend:
 
 | Feature  | Backend                      | Pulls in     |
 | ---      | ---                          | ---          |
@@ -35,7 +35,7 @@ The `lvgl-sys` and `paneld-ui` crates expose Cargo features for the LVGL display
 | `device` | DRM/KMS (preset)             | `libdrm`     |
 | default  | `sdl`                        | `libSDL2`    |
 
-Every build also includes the fbdev + evdev drivers; they have no external dependency and `fbdev` is the always-available fallback.
+Every build also includes the fbdev and evdev drivers. They need no external library, and fbdev is the fallback when nothing else works.
 
 ## Cross-compile for the Pi
 
@@ -46,18 +46,20 @@ cargo zigbuild --config .cargo/musl-static.toml \
     -p paneld --no-default-features --features device --release
 ```
 
-`scripts/build-static.sh [--check] [target] [-- cargo args]` runs the same command (target defaults to `aarch64-unknown-linux-musl`; `x86_64-unknown-linux-musl` gives the desktop static build, about 3.2 MB, static-pie; cargo args after `--` replace `--features device`). Sizes are for commit `9f129b2`; later features add to them. Never drop `--config .cargo/musl-static.toml`.
+`scripts/build-static.sh [--check] [target] [-- cargo args]` runs the same command. The target defaults to `aarch64-unknown-linux-musl`; `x86_64-unknown-linux-musl` gives the desktop static build (about 3.2 MB, static-pie). Cargo args after `--` replace `--features device`. Sizes are as of commit `9f129b2` and grow with later features. Always keep `--config .cargo/musl-static.toml`.
 
-`--features device` is the DRM/KMS backend; without it the binary has fbdev only. It needs libdrm, in one of two ways:
+`--features device` adds the DRM/KMS backend; without it the binary has fbdev only. DRM needs libdrm, from one of two places:
 
-- **Vendored** (the default; static, nothing to install on the Pi): `vendor/libdrm` is a submodule at `libdrm-2.4.134`; `git submodule update --init --recursive` fetches it, and `lvgl-sys` compiles libdrm's core into the binary (about 80 KB more). `PANELD_LIBDRM_SRC` points at another checkout instead.
-- **From the system**: a cross-sysroot that carries `libdrm`'s headers and library (e.g. a Pi root tarball under `--sysroot`); the default zig toolchain has neither.
+- **Vendored** (default; static, nothing to install on the Pi): `vendor/libdrm` is a submodule at `libdrm-2.4.134`, fetched by `git submodule update --init --recursive`. `lvgl-sys` compiles libdrm's core into the binary (about 80 KB). Set `PANELD_LIBDRM_SRC` to use another checkout.
+- **System**: a cross-sysroot with libdrm's headers and library (e.g. a Pi root tarball under `--sysroot`). The default zig toolchain has neither.
 
-The resulting binary lives at `target/aarch64-unknown-linux-musl/release/paneld`.
+The binary ends up at `target/aarch64-unknown-linux-musl/release/paneld`.
 
 ### Allocator check
 
-`scripts/check-musl-malloc.sh <binary>...` fails unless `malloc`, `free`, `calloc` and `realloc` resolve to musl's mallocng (each defined once, `malloc` is musl's weak alias, `free` / `realloc` go to `__libc_free` / `__libc_realloc`); a strong override, such as Zig's libc malloc (`heap.SmpAllocator`), fails it. It needs `nm` and `llvm-objdump`. It reads symbols, so it needs an unstripped build (`CARGO_PROFILE_RELEASE_STRIP=none`). `scripts/build-static.sh --check [target]` does both: builds with symbols, copies that binary to `paneld.unstripped` next to the release one and checks it, then builds the stripped binary. Run it before every deploy.
+`scripts/check-musl-malloc.sh <binary>...` fails unless `malloc`, `free`, `calloc` and `realloc` resolve to musl's mallocng: each defined once, `malloc` as musl's weak alias, `free` and `realloc` going to `__libc_free` and `__libc_realloc`. A strong override, such as Zig's libc malloc (`heap.SmpAllocator`), fails it. It needs `nm` and `llvm-objdump`, and an unstripped build (`CARGO_PROFILE_RELEASE_STRIP=none`), since it reads symbols.
+
+`scripts/build-static.sh --check [target]` does both: it builds with symbols, copies that binary to `paneld.unstripped` next to the release one, checks it, then builds the stripped binary. Run it before every deploy.
 
 ```
 scripts/build-static.sh --check aarch64-unknown-linux-musl
@@ -66,7 +68,17 @@ scripts/build-static.sh --check x86_64-unknown-linux-musl
 
 ## Releases
 
-Each release on GitHub carries the static binaries, so a board needs no build toolchain: `paneld-vX.Y.Z-aarch64-linux-musl.tar.gz` (Raspberry Pi 3, 4 and 5 on a 64-bit OS, other arm64 boards) and `paneld-vX.Y.Z-x86_64-linux-musl.tar.gz` (PCs, mini PCs), plus `SHA256SUMS`. An archive holds the binary, `paneld.service`, `INSTALL.md` (the steps below, short), `LICENSE` and the licenses of everything built into the binary in `licenses/`.
+Each GitHub release has static binaries, so you don't need a toolchain on the board:
+
+| Archive | For |
+| --- | --- |
+| `paneld-vX.Y.Z-aarch64-linux-musl.tar.gz` | Raspberry Pi 3, 4 and 5 on a 64-bit OS, other arm64 boards |
+| `paneld-vX.Y.Z-x86_64-linux-musl.tar.gz` | PCs, mini PCs |
+| `SHA256SUMS` | Checksums of both |
+
+`uname -m` on the board tells you which archive to take: `aarch64` or `x86_64`. There is no release build for a 32-bit OS (`armv7l`).
+
+An archive holds the binary, `paneld.service`, `INSTALL.md` (a short version of the steps below), `LICENSE`, and in `licenses/` the licenses of everything built into the binary.
 
 ```
 # Next to the downloaded archive and SHA256SUMS:
@@ -75,18 +87,20 @@ tar -xzf paneld-vX.Y.Z-aarch64-linux-musl.tar.gz
 cd paneld-vX.Y.Z-aarch64-linux-musl
 ```
 
-`uname -m` on the board says which archive: `aarch64` or `x86_64`; a 32-bit OS (`armv7l`) has no release build. Then install as below, copying the unpacked `paneld` and `paneld.service` to the device instead of the built ones (or follow `INSTALL.md` on the device).
+Then follow [Install on the device](#install-on-the-device) with the unpacked `paneld` and `paneld.service` instead of the built ones, or follow `INSTALL.md`.
 
-Making a release takes one run of `.github/workflows/release.yml`: Actions, `release`, Run workflow, or `gh workflow run release.yml -f bump=patch` (`patch`, `minor` or `major`; `draft` and `prerelease` are optional; with `draft`, the tag is made when you publish the draft on the releases page). It runs from `main` and:
+To make a release, run `.github/workflows/release.yml` once: Actions, `release`, Run workflow, or `gh workflow run release.yml -f bump=patch`. `bump` is `patch`, `minor` or `major`; `draft` and `prerelease` are optional. With `draft`, the tag is created when you publish the draft on the releases page. The workflow runs from `main` and:
 
-1. Raises that part of `version` in `Cargo.toml` (0.1.0 becomes 0.1.1, 0.2.0 or 1.0.0), updates `Cargo.lock` to match and pushes the two as one commit, `release vX.Y.Z`, on `main`. It stops first if tag `vX.Y.Z` exists, and pushes nothing if `main` moved meanwhile.
-2. Runs `.github/workflows/release-executor.yml` on that commit: checks that the version is `X.Y.Z` (or `X.Y.Z-pre`), matches `Cargo.toml` and has no tag yet; runs the tests, clippy and `paneld check` on the examples; builds both targets with `scripts/build-static.sh --check` (the allocator check above); packs them with `scripts/package-release.sh`; then creates tag `vX.Y.Z` on that commit and the release, with notes from the commit messages since the last tag. Nothing is published unless every step passes.
+1. Bumps `version` in `Cargo.toml` (0.1.0 becomes 0.1.1, 0.2.0 or 1.0.0), updates `Cargo.lock` to match, and pushes both as one commit, `release vX.Y.Z`, to `main`. It stops if tag `vX.Y.Z` already exists, and pushes nothing if `main` moved in the meantime.
+2. Runs `.github/workflows/release-executor.yml` on that commit. It checks that the version is `X.Y.Z` (or `X.Y.Z-pre`), matches `Cargo.toml` and has no tag yet; runs the tests, clippy and `paneld check` on the examples; builds both targets with `scripts/build-static.sh --check` (the allocator check above); packs them with `scripts/package-release.sh`; then tags the commit `vX.Y.Z` and creates the release, with notes from the commit messages since the last tag. Nothing is published unless every step passes.
 
-`release` refuses to bump a version that was never released: the first release, or the bump of a run whose executor failed. Release that version with `release executor` by hand (`gh workflow run release-executor.yml -f version=X.Y.Z`, for the version already in `Cargo.toml` on `main`; `-f sha=...` picks a commit). After a failed run, fix the cause and use "Re-run failed jobs" on it: that releases the bump commit it pushed. "Re-run all jobs", or a new `release` run, would bump once more. Run one release at a time.
+`release` refuses to bump a version that was never released: the first release, or a bump whose executor run failed. Release that version by running `release executor` by hand: `gh workflow run release-executor.yml -f version=X.Y.Z`, with the version already in `Cargo.toml` on `main` (`-f sha=...` picks a commit). After a failed run, fix the cause and use "Re-run failed jobs" on it: that releases the bump commit it already pushed. "Re-run all jobs" or a new `release` run would bump again. Run one release at a time.
 
-The bump is pushed with the workflow's own token, so a protected `main` refuses it unless a ruleset lets GitHub Actions bypass it (or the push uses a deploy key).
+The bump is pushed with the workflow's own token. A protected `main` refuses it unless a ruleset lets GitHub Actions bypass the protection, or the push uses a deploy key.
 
-`scripts/package-release.sh VERSION TARGET [OUT_DIR]` packs a local build the same way (after `scripts/build-static.sh --check TARGET`; needs `jq` and GNU tar), into `dist/` by default. A run that fails while uploading can leave a draft release behind; delete it on the releases page before running again.
+`scripts/package-release.sh VERSION TARGET [OUT_DIR]` packs a local build the same way, into `dist/` by default. Run it after `scripts/build-static.sh --check TARGET`; it needs `jq` and GNU tar.
+
+A run that fails during upload can leave a draft release behind. Delete it on the releases page before you run again.
 
 ## Install on the device
 
@@ -107,25 +121,25 @@ sudo systemctl daemon-reload
 sudo systemctl enable --now paneld
 ```
 
-## The text console
+## Text console
 
-Raspberry Pi OS Lite shows a login prompt (`getty@tty1`) and the kernel console on the screen. While paneld runs it owns the display, so neither is visible; when paneld exits, the kernel puts the console back. On a panel that has no keyboard that console is only noise, so the device setup:
+Raspberry Pi OS Lite shows a login prompt (`getty@tty1`) and the kernel console on the screen. While paneld runs it owns the display and neither is visible; when paneld exits, the kernel shows the console again. A panel without a keyboard has no use for it, so on the device:
 
-- disables the login prompt: `sudo systemctl disable --now getty@tty1` (log in over SSH; `systemctl start getty@tty1` brings it back for a local session);
-- adds `vt.global_cursor_default=0 logo.nologo quiet` to the kernel command line (`/boot/firmware/cmdline.txt` on the Pi, one line): no blinking cursor, no boot logo, fewer boot messages.
+- Disable the login prompt with `sudo systemctl disable --now getty@tty1` and log in over SSH. `systemctl start getty@tty1` brings it back for a local session.
+- Add `vt.global_cursor_default=0 logo.nologo quiet` to the kernel command line (`/boot/firmware/cmdline.txt` on the Pi, a single line). This hides the blinking cursor and the boot logo, and cuts most boot messages.
 
-While paneld restarts after a crash (`Restart=on-failure`, 5s) the screen is black, or shows the last kernel messages. paneld's unit does not touch the console itself: the setup belongs to the device, not to the program.
+While paneld restarts after a crash (`Restart=on-failure`, 5s), the screen is black or shows the last kernel messages. paneld's unit leaves the console alone: this is device setup, not part of the program.
 
-## Config block for the device
+## Display config
 
-Nothing is needed: without a `display` block paneld picks DRM on the card that has a connected screen (fbdev if there is none) and the first touchscreen, and logs both at start ([Schema](schema.md), section 13):
+The `display` block is optional. Without it, paneld uses DRM on the card with a connected screen (fbdev if there is none) and the first touchscreen, and logs both at start ([Schema](schema.md), section 13):
 
 ```
 paneld: display: drm on /dev/dri/card0 (picked)
 paneld: touch: /dev/input/event0 (found: 10-0038 generic ft5x06 (79))
 ```
 
-Set what the detection gets wrong, or turn the picture:
+Set only what detection gets wrong, or rotate the picture:
 
 ```paneld
 display {
@@ -136,11 +150,11 @@ display {
 }
 ```
 
-Device paths vary: `card0` on the Pi 3B+ (one GPU device), `card1` on the Pi 4 and 5 (`card0` is the 3D-only V3D there). `ls /sys/class/drm/` shows which card has the connector (e.g. `card0-DSI-1`). The touch controller shows up under `/dev/input/`; `cat /proc/bus/input/devices` or `evtest` lists the available devices.
+Device paths vary: `card0` on the Pi 3B+ (one GPU device), `card1` on the Pi 4 and 5, where `card0` is the 3D-only V3D. `ls /sys/class/drm/` shows which card has the connector (e.g. `card0-DSI-1`). The touch controller is under `/dev/input/`; `cat /proc/bus/input/devices` or `evtest` lists the devices.
 
 ## PIN for guarded actions
 
-Actions marked `pin = true` ask for a PIN first ([Schema](schema.md), section 14). The config never holds the PIN, only an argon2 hash in a secret:
+Actions with `pin = true` ask for a PIN first ([Schema](schema.md), section 14). The config never holds the PIN, only a secret with its argon2 hash:
 
 ```
 # On the device. The PIN is read from stdin, so it stays out of
@@ -163,11 +177,11 @@ security {
 }
 ```
 
-Without a usable `security.pin` a guarded action refuses to run. A config reload keeps any active lockout, and the unlock window unless the PIN itself changed.
+Without a usable `security.pin`, guarded actions refuse to run. A config reload keeps an active lockout, and keeps the unlock window unless the PIN changed.
 
 ## Remotes over ssh
 
-A `remote_kind` with `via = ssh` ([Schema](schema.md), section 17) runs `ssh` as the service user, which has no home folder. It needs its own key and a `known_hosts` it can write:
+A `remote_kind` with `via = ssh` ([Schema](schema.md), section 17) runs `ssh` as the service user, which has no home folder. Give it its own key and a `known_hosts` file it can write:
 
 ```
 # On the panel: a key only paneld can read.
@@ -192,14 +206,14 @@ remote_kind linux {
 }
 ```
 
-`known_hosts` defaults to the folder of `app:state` (`/var/lib/paneld`). Runs to the same host share one connection, kept open for a minute after the last one (`reuse`); its socket lives in `/run/paneld`. `via = http` needs `curl` (installed on Raspberry Pi OS); `via = socket` needs `sudo apt install socat`.
+`known_hosts` defaults to the folder of `app:state` (`/var/lib/paneld`). Commands to the same host share one connection, kept open for a minute after the last one (`reuse`); its socket is in `/run/paneld`. `via = http` needs `curl` (preinstalled on Raspberry Pi OS); `via = socket` needs `sudo apt install socat`.
 
 ## Diagnostics
 
-- `journalctl -u paneld -f` -- daemon logs.
-- `paneld check -c /etc/paneld/paneld.conf` -- offline config validation ([Config format](config-format.md)).
-- `paneld shot -c paneld.conf -o page.png [--page P] [--size 800x480] [--rotation 90] [--tap X,Y | --hold X,Y | --down X,Y | --up | --wait MS | --set VAR=VALUE | --source NAME=VALUE | --goto PAGE]...` -- render the UI without a display into a PNG, optionally after taps, long presses, a finger put down (or moved: a drag) and lifted again with the steps between done under it, pauses, var sets, page changes (`--goto`, as `paneld ctl goto`) and source results (`--source cpu=42`: a new result with that `value`, as a poll gives; `--source vms=@demo/vms.json`: the JSON in that file, relative to the current directory; a file that does not read or is not JSON is an error). With `--rotation`, `--size` is the panel's and the PNG and the tap points are the panel's too, as on the device. Sources and touched actions run for real (`--no-sources`: no source command runs; `--no-actions`: an action tapped runs nothing and ends at once, as done); screen commands (`dim`, `power`) do not; the alert state file is not opened. `--verify` compares the picture after each step, first as the screen has it (redrawn only where the page asked) with it redrawn whole, then with the same page built afresh, pixel for pixel once motion has ended (spinners and scrolling text left out; a colour channel may be 1 apart, as LVGL's shadow cache can draw a short box's shadow 1 step off), and exits 3 if they differ (`PANELD_VERIFY_DIR=<dir>`: the pictures are written there); `--fuzz N [--seed S]` then makes N random changes (source values and failed runs, lists growing, shrinking, reordered and with keys changed, vars, alerts fired, resolved, acknowledged and snoozed, call states, the clock; `--fuzz-taps`: random taps too, and changes landing while a finger is down; `--fuzz-pages`: going to other pages and back, switching the theme and reloading now and then, so changes land on pages kept off screen).
-- `PANELD_PERF=1` in the daemon's environment (e.g. a test run by hand with the service stopped: `sudo -u paneld env PANELD_PERF=1 PANELD_SOCK=/tmp/x.sock paneld -c ...`) prints timings to stderr; read once at start, nothing is timed without it. On DRM, one line per drawn frame, `perf t= gap= pre= render= post= wait= total= px=`, times in microseconds unless noted:
+- `journalctl -u paneld -f`: daemon logs.
+- `paneld check -c /etc/paneld/paneld.conf`: checks a config offline ([Config format](config-format.md)).
+- `paneld shot -c paneld.conf -o page.png [--page P] [--size 800x480] [--rotation 90] [--tap X,Y | --hold X,Y | --down X,Y | --up | --wait MS | --set VAR=VALUE | --source NAME=VALUE | --goto PAGE]...`: renders the UI to a PNG without a display. Steps run first, in order: taps, long presses, a finger put down (or moved, for a drag) and lifted with the steps in between done while it is down, pauses, var sets, page changes (`--goto`, as `paneld ctl goto`) and source results (`--source cpu=42`: a new result with that `value`, as a poll gives; `--source vms=@demo/vms.json`: the JSON in that file, relative to the current directory; a file that cannot be read or is not JSON is an error). With `--rotation`, `--size`, the PNG and the tap points are all in the panel's orientation, as on the device. Sources and tapped actions run for real (`--no-sources`: no source command runs; `--no-actions`: a tapped action runs nothing and ends at once as done); screen commands (`dim`, `power`) do not run, and the alert state file is not opened. `--verify` checks the picture after each step: the screen as drawn (redrawn only where the page asked) against a full redraw, then against the same page built from scratch, pixel for pixel once motion has ended (spinners and scrolling text left out; a colour channel may be 1 apart, as LVGL's shadow cache can draw a short box's shadow 1 step off), and exits 3 if they differ (`PANELD_VERIFY_DIR=<dir>`: the pictures are written there); `--fuzz N [--seed S]` then makes N random changes (source values and failed runs, lists growing, shrinking, reordered and with keys changed, vars, alerts fired, resolved, acknowledged and snoozed, call states, the clock; `--fuzz-taps`: random taps too, and changes landing while a finger is down; `--fuzz-pages`: going to other pages and back, switching the theme and reloading now and then, so changes land on pages kept off screen).
+- `PANELD_PERF=1` in the daemon's environment prints timings to stderr, e.g. in a manual run with the service stopped: `sudo -u paneld env PANELD_PERF=1 PANELD_SOCK=/tmp/x.sock paneld -c ...`. It is read once at start; without it nothing is timed. On DRM, one line per drawn frame, `perf t= gap= pre= render= post= wait= total= px=`, times in microseconds unless noted:
 
   | Field | Meaning |
   | --- | --- |
@@ -215,5 +229,5 @@ remote_kind linux {
   And one line per page rebuild, `perf build page=<page> same=<true: a value change, false: navigation> us=<time to build it> ctx= clear= render= [parse= eval= clone= props= font=] tr= at=`: building the context, clearing the old page, rendering the new one (inside it, as `us/count`: parsing `{{ }}` bodies, evaluating them, copying a component call's own properties onto its root (component params and `repeat` items open a scope over the context, nothing is copied), applying node and style properties (includes their evaluation), setting fonts), starting the transition; `at` is the end, on the frame lines' clock. One `perf event at=` line per UI event (a tap) taken from the queue.
 
   A value change updates the page in place instead: one line per update, `perf update page= us= ctx= walk= [...] visited= reapplied= redrawn= restructured= held= made= changes= at=`: the context, the walk over the page's nodes (the same fine slots), the nodes looked at, set up again and restyled, the subtrees built again and `repeat`s whose items changed (built in place: the rest of the page kept), whether something under a finger waits for the release (done then), objects made (0: every object kept), and what changed (`sources.cpu.value`, `vars.mode`, `alerts.count`, `now:minute`, `ago`, `call:<action>`). When an update cannot be done in place, `perf rebuild page= why= changes=` says why (`no such page`, `no page drawn`, `another page`, or a table that does not match the page: a bug, which verify reports) and a `perf build` line follows. Going back to a page kept in the cache (`app:page_cache`) updates it instead of building it: `perf cached page= us= ctx= clear= update= [...] Done { visited, reapplied, redrawn, restructured, held } tr= at=` (`Nothing`: nothing it reads changed); `perf rebuild page= why= cached=true` when it could not be (it is built then). `PANELD_UPDATES=0` builds the page on every change, as before, to compare the two. `PANELD_VERIFY_UPDATES=1` (on in every test) builds each updated page afresh on a scratch screen and compares the two object trees; a difference is logged with the node's place and the process exits 3.
-- Memory: on DRM, LVGL draws into a shadow buffer of one frame (1.5 MB at 800x480) that is copied into the panel's buffers; count it in the RSS.
-- `paneld ctl status` / `check` / `reload` / `eval '<cel>'` / `set vars.x=1` / `goto <page>` / `alert fire|resolve|ack|snooze <id>` / `reminder done <name>` -- talk to a running daemon over its Unix socket at `$PANELD_SOCK` (set to `/run/paneld/paneld.sock` by the service file; mode 0660; without it `$XDG_RUNTIME_DIR/paneld.sock`, else `/tmp/paneld-<uid>/paneld.sock` in a directory only that user can open). `status` also has `renders` (full page builds since start), `alert_ctx_builds` and `alert_ctx_patches` (the alert and reminder check keeps one context: whole builds of it since start, at start, on a reload or a theme switch, as runs start and end when a rule reads `running`, and each pass when one reads `age`; and patches of what changed into it, one for each pass that follows a change of a source's value or a var, none while nothing changes), `updates` (updates in place), `nodes` (LVGL objects on the screen and its top layer), `node_records` and `node_objects` (the page's node table: records, and the objects they made), `objects_made` (objects pages made since start), `cached_pages`, `cache_bytes` and `cache_hits` (pages kept off screen, their estimated bytes, and pages shown from the cache since start; `nodes` counts their objects too), `rss_kb` (resident memory), and `fps`, `refresh_ms` and `anim_ms` (the frame rate in force, `screen:fps` or the night's, and the periods of the display's refresh timer and of the animation timer). A second daemon refuses to start on a socket that a running one answers on. `--json` prints the raw replies; scripts can also speak the JSON lines directly, e.g. with `socat`.
+- Memory: on DRM, LVGL draws into a one-frame shadow buffer (1.5 MB at 800x480) that is copied into the panel's buffers. It counts toward RSS.
+- `paneld ctl status` / `check` / `reload` / `eval '<cel>'` / `set vars.x=1` / `goto <page>` / `alert fire|resolve|ack|snooze <id>` / `reminder done <name>`: talk to a running daemon over its Unix socket at `$PANELD_SOCK` (set to `/run/paneld/paneld.sock` by the service file; mode 0660; without it `$XDG_RUNTIME_DIR/paneld.sock`, else `/tmp/paneld-<uid>/paneld.sock` in a directory only that user can open). `status` also has `renders` (full page builds since start), `alert_ctx_builds` and `alert_ctx_patches` (the alert and reminder check keeps one context: whole builds of it since start, at start, on a reload or a theme switch, as runs start and end when a rule reads `running`, and each pass when one reads `age`; and patches of what changed into it, one for each pass that follows a change of a source's value or a var, none while nothing changes), `updates` (updates in place), `nodes` (LVGL objects on the screen and its top layer), `node_records` and `node_objects` (the page's node table: records, and the objects they made), `objects_made` (objects pages made since start), `cached_pages`, `cache_bytes` and `cache_hits` (pages kept off screen, their estimated bytes, and pages shown from the cache since start; `nodes` counts their objects too), `rss_kb` (resident memory), and `fps`, `refresh_ms` and `anim_ms` (the frame rate in force, `screen:fps` or the night's, and the periods of the display's refresh timer and of the animation timer). A second daemon refuses to start on a socket that a running one answers on. `--json` prints the raw replies; scripts can also speak the JSON lines directly, e.g. with `socat`.

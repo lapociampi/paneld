@@ -30,21 +30,21 @@ const renderWidths = [640, 960, 1400];
 // order, so the page never drifts from the file.
 const cases = [
   {
-    id: 'rack', example: 'homelab', conf: homelabConf, name: 'The mini rack', title: 'The mini rack: a homelab status panel',
+    id: 'rack', example: 'homelab', conf: homelabConf, name: 'Mini rack', kind: 'Homelab status panel',
     render: rackRender, renderAlt: 'A small black 3D-printed 10 inch rack on an oak desk: two network switches, a 5 inch screen showing paneld\'s homelab overview, a patch panel and a vent',
     shot: homelabShot, shotAlt: 'The homelab overview screen: service tiles, host stats and three buttons',
-    intro: 'A 10 inch rack on your desk, with a 5 inch screen in the top shelf. It shows every service, virtual machine and disk at a glance, and the red button reboots the router once you type the PIN.',
+    intro: 'A 5 inch screen in the top slot of a 10 inch desk rack. It lists your services, virtual machines and disk pools, and a button behind a PIN reboots the router.',
     hw: 'one 800 x 480 screen in a 10 inch rack',
     blocks: [
-      { head: 'source services', text: 'the list of your services, read every 30 seconds' },
-      { head: 'source pools', text: 'the health of your disk pools, read every 5 minutes' },
-      { head: 'action reboot_router', text: 'a button that asks for the PIN, then asks again, then runs' },
-      { head: 'alert pool_degraded', text: 'a banner on every page while any pool is not ONLINE, naming it' },
+      { head: 'source services', text: 'your services and their state, read every 30 seconds' },
+      { head: 'source pools', text: 'disk pool health, read every 5 minutes' },
+      { head: 'action reboot_router', text: 'asks for the PIN and a confirmation before it runs' },
+      { head: 'alert pool_degraded', text: 'a banner on every page naming any pool that is not ONLINE' },
     ],
     setup: [
       'Run it with demo data from the paneld folder: <code>cargo run --release -- -c examples/homelab/paneld.conf</code>. The demo PIN is 1234.',
-      'Swap each demo command for the real one written above it in the file: curl to Proxmox, zpool for the pools, ssh to the router.',
-      'Copy the whole folder to the Pi, as in <a href="#install">Put it on a Pi</a>.',
+      'Replace each demo command with the real one commented above it: curl to Proxmox, zpool, ssh to the router.',
+      'Copy the folder to the Pi (see <a href="#install">Put it on a Pi</a>).',
     ],
     code: `source services {
     poll  = 30s
@@ -76,20 +76,20 @@ alert pool_degraded {
     credit: true,
   },
   {
-    id: 'deck', example: 'stream-deck', conf: deckConf, name: 'The stream deck', title: 'The stream deck: a DIY controller for OBS',
+    id: 'deck', example: 'stream-deck', conf: deckConf, name: 'Stream deck', kind: 'DIY controller for OBS',
     render: deckRender, renderAlt: 'A self-built stream deck on a leather desk pad next to a keyboard: an angled charcoal box with a 7 inch screen showing paneld\'s scenes, go-live button and bitrate chart',
-    shot: deckShot, shotAlt: 'The stream deck Live page: scene tiles, the end stream button and a bitrate chart',
-    intro: 'A box beside your streaming PC. Switch scenes, go live, start recording and watch the bitrate, on a touch screen of its own, with no browser in between.',
+    shot: deckShot, shotAlt: 'The stream deck\'s Live page: scene tiles, the end stream button and a bitrate chart',
+    intro: 'A touch screen next to the streaming PC for switching scenes, going live, recording and keeping an eye on the bitrate.',
     hw: 'one 7 inch screen next to the streaming PC',
     blocks: [
-      { head: 'source stats', text: 'the stream\'s numbers, read every 2 seconds' },
-      { head: 'action stream_toggle', text: 'the go-live button, which asks first' },
-      { head: 'alert frames_dropping', text: 'a warning when frames drop for 6 seconds' },
+      { head: 'source stats', text: 'viewers, bitrate and dropped frames, read every 2 seconds' },
+      { head: 'action stream_toggle', text: 'go live or end the stream, after a confirmation' },
+      { head: 'alert frames_dropping', text: 'a warning when over 1.5% of frames drop for 6 seconds' },
     ],
     setup: [
       'Run it with demo data from the paneld folder: <code>cargo run --release -- -c examples/stream-deck/paneld.conf</code>',
       'Turn on OBS\'s WebSocket server (Tools, WebSocket Server Settings).',
-      'Swap each demo command for the OBS one written above it, such as <code>obs-cmd recording toggle</code>.',
+      'Replace each demo command with the OBS one commented above it, such as <code>obs-cmd recording toggle</code>.',
     ],
     code: `source stats {
     poll  = 2s
@@ -116,20 +116,20 @@ alert frames_dropping {
 }`,
   },
   {
-    id: 'wall', example: 'smart-home', conf: homeConf, name: 'The wall panel', title: 'The wall panel: a Home Assistant touch panel',
+    id: 'wall', example: 'smart-home', conf: homeConf, name: 'Wall panel', kind: 'Home Assistant control',
     render: wallRender, renderAlt: 'A white wall panel with a thin brass border on a painted plaster wall, its screen showing paneld\'s smart home page: weather, inside temperature and scene buttons',
     shot: homeShot, shotAlt: 'The smart home page: weather, inside temperature and scene buttons',
-    intro: 'A panel by the door for the whole house: the weather, lights, heating and scenes, talking to Home Assistant. One tap on Evening sets every room.',
+    intro: 'A panel by the front door that talks to Home Assistant: weather, lights, heating and scenes. Tapping Evening sets the lights in every room.',
     hw: 'one 7 inch screen on the wall',
     blocks: [
       { head: 'source weather', text: 'the forecast, read every 15 minutes' },
-      { head: 'action scene', text: 'one tap sets the lights of every room' },
-      { head: 'slider', text: 'the living room\'s brightness, under your finger' },
+      { head: 'action scene', text: 'sets the lights in every room from a scene name' },
+      { head: 'slider', text: 'living room brightness, in steps of 5%' },
     ],
     setup: [
       'Run it with demo data from the paneld folder: <code>cargo run --release -- -c examples/smart-home/paneld.conf</code>',
       'Set <code>HA_TOKEN</code> and point the <code>ha</code> remote\'s <code>url</code> at your Home Assistant.',
-      'Swap the demo lines for the real ones written above them.',
+      'Replace the demo lines with the real ones commented above them.',
     ],
     code: `source weather {
     poll  = 15m
@@ -181,16 +181,16 @@ const lines = (code: string, head: string) => {
   return [from + 1, to + 1];
 };
 
-// The four kinds of block that make most configs.
+// The four block types most configs are made of.
 const basics = [
-  { kind: 'source', say: 'Where a number comes from', text: 'paneld runs the command every 30 seconds and keeps the answer, here the temperature of the Pi, with an hour of history for a chart.', code: `source cpu_temp {
+  { kind: 'source', say: 'Where data comes from', text: 'Runs a command every 30 seconds and keeps the result. Here it reads the Pi\'s CPU temperature and keeps an hour of history for a chart.', code: `source cpu_temp {
     poll    = 30s
     run     = cat /sys/class/thermal/thermal_zone0/temp
     parse   = number
     value   = {{ out / 1000.0 }}
     history = 1h
 }` },
-  { kind: 'page', say: 'What you see', text: 'A page is made of building blocks: text, buttons, toggles, sliders, gauges, charts. Anything inside {{ }} is a live value.', code: `page home {
+  { kind: 'page', say: 'What you see', text: 'Pages are built from widgets: text, buttons, toggles, sliders, gauges, charts. Anything inside {{ }} is a live value.', code: `page home {
     title = Home
     text {
         value = CPU {{ round(sources.cpu_temp.value, 1) }} C
@@ -200,13 +200,13 @@ const basics = [
         on_tap = reboot_nas
     }
 }` },
-  { kind: 'action', say: 'What a button does', text: 'This one asks for the PIN, then for a confirmation, and only then runs the command.', code: `action reboot_nas {
+  { kind: 'action', say: 'What a button does', text: 'This one asks for the PIN and a confirmation before it runs the command.', code: `action reboot_nas {
     title   = Reboot the NAS
     pin     = true
     confirm = Reboot the NAS now?
     run     = ssh nas sudo reboot
 }` },
-  { kind: 'alert', say: 'When to raise a banner', text: 'It stays on every page until someone acknowledges or snoozes it, and goes into the alert history.', code: `alert too_hot {
+  { kind: 'alert', say: 'When to raise a banner', text: 'Shows a banner on every page until someone acknowledges or snoozes it. Past alerts are kept in a history.', code: `alert too_hot {
     when     = {{ sources.cpu_temp.value > 70 }}
     severity = warning
     title    = The Pi is running hot
@@ -282,7 +282,7 @@ const jsonld = [
     <section class="cases" id="use-cases" aria-labelledby="cases-title">
       <header class="section-head">
         <h2 id="cases-title">Three use cases to start from</h2>
-        <p>Each one is an example config in the paneld repo, made of the <a href="#basics">four kinds of block</a>: <code>source</code>, <code>page</code>, <code>action</code> and <code>alert</code>. Try any of them on your computer with demo data before you build anything (you need Rust and SDL2, see <a href={tryUrl}>Try it on a PC</a>):</p>
+        <p>Each one is an example config in the repo, built from the <a href="#basics">four block types</a>: <code>source</code>, <code>page</code>, <code>action</code> and <code>alert</code>. All of them run on your computer with demo data, so you can try one before building anything (needs Rust and SDL2, see <a href={tryUrl}>Try it on a PC</a>):</p>
         <pre class="cmd"><code>{`git clone --recursive https://github.com/lapociampi/paneld
 cd paneld
 cargo run --release -- -c examples/homelab/paneld.conf`}</code></pre>
@@ -295,13 +295,13 @@ cargo run --release -- -c examples/homelab/paneld.conf`}</code></pre>
               <Image src={r.render} alt={r.renderAlt} widths={renderWidths} sizes="(max-width: 960px) 100vw, 58vw" quality={85} />
               {r.credit && (
                 <figcaption class="credit">
-                  Rack: <a href="https://makerworld.com/en/models/1464819">Lab Rax by Michael Klements</a> on MakerWorld. A render, shown for example purposes only.
+                  Rack: <a href="https://makerworld.com/en/models/1464819">Lab Rax by Michael Klements</a> on MakerWorld. A render; the screen is a real paneld screenshot.
                 </figcaption>
               )}
-              {!r.credit && <figcaption class="credit">A render of a build; the screen shows paneld's own example.</figcaption>}
+              {!r.credit && <figcaption class="credit">A render. The screen is a real paneld screenshot.</figcaption>}
             </figure>
             <div class="cfg" id={`code-${r.id}`}>
-              <p class="cfg-label">From <code>examples/{r.example}/paneld.conf</code>. Tap or point at a block to find it here.</p>
+              <p class="cfg-label">From <code>examples/{r.example}/paneld.conf</code>. Pick a config block to highlight its lines.</p>
               <Code code={r.code} lang={paneld} themes={themes} defaultColor={false} />
               <figure class="onscreen">
                 <Image src={r.shot} alt={r.shotAlt} width={400} densities={[1, 2]} quality={85} />
@@ -310,7 +310,8 @@ cargo run --release -- -c examples/homelab/paneld.conf`}</code></pre>
             </div>
           </div>
           <div class="card">
-            <h3 id={`${r.id}-title`}>{r.title}</h3>
+            <p class="kind">{r.kind}</p>
+            <h3 id={`${r.id}-title`}>{r.name}</h3>
             <p class="intro">{r.intro}</p>
             <p class="hw"><strong>Hardware</strong> {r.hw}</p>
 
@@ -339,8 +340,8 @@ cargo run --release -- -c examples/homelab/paneld.conf`}</code></pre>
 
     <section class="basics" id="basics" aria-labelledby="basics-title">
       <header class="section-head">
-        <h2 id="basics-title">The four kinds of block</h2>
-        <p>Almost every panel is made of these four kinds of block. Save the file and the screen changes; a mistake never blanks it, paneld keeps the last good config and tells you the file and line.</p>
+        <h2 id="basics-title">Four block types</h2>
+        <p>Most panels need only these four. Save the file and the screen updates. If the new file has a mistake, paneld keeps showing the last good config and tells you the file and line.</p>
       </header>
       <dl class="kinds">
         {basics.map((b) => (
@@ -359,10 +360,10 @@ cargo run --release -- -c examples/homelab/paneld.conf`}</code></pre>
     <section class="facts" aria-labelledby="facts-title">
       <div class="facts-copy">
         <h2 id="facts-title">Light enough to share a small Pi</h2>
-        <p>paneld is one native program. It draws straight on the screen, wakes only when something changes, and leaves the Pi free for the rest of your services.</p>
+        <p>paneld is a single native program. It draws directly to the screen and only wakes up when something changes, so the Pi stays free for your other services.</p>
       </div>
       <table class="label">
-        <caption>Per panel<small>About, measured on a Raspberry Pi 3B+</small></caption>
+        <caption>Per panel<small>Approximate, measured on a Raspberry Pi 3B+</small></caption>
         <tbody>
           {label.map(([k, v, note]) => (
             <tr><th scope="row">{k}<small>{note}</small></th><td>{v}</td></tr>
@@ -374,17 +375,17 @@ cargo run --release -- -c examples/homelab/paneld.conf`}</code></pre>
     <section class="install" id="install" aria-labelledby="install-title">
       <header class="section-head">
         <h2 id="install-title">Put it on a Pi</h2>
-        <p>When a use case works on your computer, three steps move it to a Pi. The archive's INSTALL.md has every detail, and so does the <a href={docUrl('deploy')}>install guide</a>.</p>
+        <p>Once a config works on your computer, moving it to a Pi takes three steps. INSTALL.md in the archive and the <a href={docUrl('deploy')}>install guide</a> cover the details.</p>
       </header>
       <ol class="steps">
         <li>
           <h3>Download it</h3>
-          <p>Take the archive for your board from the release page: <strong>aarch64</strong> (64-bit ARM) for a Raspberry Pi 3, 4 or 5 on a 64-bit OS.</p>
+          <p>Get the archive for your board from the release page. For a Raspberry Pi 3, 4 or 5 on a 64-bit OS, that is <strong>aarch64</strong>.</p>
           <a class="btn" href={releases}>Download v{version}</a>
         </li>
         <li>
           <h3>Install it</h3>
-          <p>The program, its service, a user for it and its folders, from the unpacked archive:</p>
+          <p>From the unpacked archive, install the program and its systemd service, then create a user and folders for it:</p>
           <pre class="cmd"><code>{`sudo install -m 0755 paneld /usr/local/bin/paneld
 sudo install -m 0644 paneld.service \\
     /etc/systemd/system/paneld.service
@@ -395,7 +396,7 @@ sudo install -d -m 0750 -o paneld -g paneld \\
         </li>
         <li>
           <h3>Add a config and start it</h3>
-          <p>Copy the whole example folder (its config, demo data and themes) into /etc/paneld, check it, then turn it on:</p>
+          <p>Copy the example folder (config, demo data and themes) to /etc/paneld, check it, and start the service:</p>
           <pre class="cmd"><code>{`sudo cp -r examples/homelab/. /etc/paneld/
 sudo chown -R paneld:paneld /etc/paneld
 sudo -u paneld paneld check -c /etc/paneld/paneld.conf
@@ -489,7 +490,8 @@ sudo systemctl enable --now paneld`}</code></pre>
   .photo { margin: 0; }
   .photo img { width: 100%; border-radius: var(--radius); box-shadow: var(--shadow); }
   .credit { margin-top: 10px; font-size: 0.875rem; color: var(--ink-2); }
-  .card h3 { font-size: clamp(2rem, 3.6vw, 3rem); }
+  .kind { font: 700 0.9375rem/1.2 var(--display); color: var(--ink-2); text-transform: uppercase; letter-spacing: 0.06em; }
+  .card h3 { margin-top: 6px; font-size: clamp(2rem, 3.6vw, 3rem); }
   .intro { margin-top: 14px; font-size: 1.1875rem; }
   .hw { margin-top: 16px; padding: 10px 14px; background: var(--blush); border-radius: 8px; font-size: 1rem; }
   .hw strong { font-family: var(--display); margin-right: 6px; }
