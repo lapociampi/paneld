@@ -2,7 +2,7 @@
 title: "Schema"
 description: "Every item, category, building block and property the config can hold."
 date: 2026-10-29
-updated: 2026-12-11
+updated: 2026-12-12
 tags: [paneld, config, reference]
 series: paneld
 order: 4
@@ -80,7 +80,7 @@ source cpu_temp {
 | `run` | command | required | |
 | `poll` | duration | | Run every interval. Without `poll` or `stream`: on demand |
 | `stream` | bool | false | Long-running; each stdout line is one event; restarted with backoff when it exits |
-| `parse` | `text`, `number`, `json`, `lines` | `text` | How stdout becomes `out` (for a stream: each line) |
+| `parse` | `text`, `number`, `json`, `lines`, `mjpeg`, `raw` | `text` | How stdout becomes `out` (for a stream: each line). `mjpeg` and `raw` make a video source (4.1) |
 | `value` | expr | `out` | Turns `out` into the value |
 | `timeout` | duration | `app:timeout` | Not for streams |
 | `history` | duration | none | Keep past values in memory for charts: numbers, bools and text up to 64 bytes (pick one with `value`); at most 2000 |
@@ -101,6 +101,50 @@ In expressions, `sources.<name>`:
 | `history` | list of `{at, value}` |
 
 `ctl` and an action's `refresh` run a source immediately.
+
+### 4.1 Video sources
+
+A source with `parse = mjpeg` or `parse = raw` sends pictures for `video` blocks (8.3). Its command writes frames to stdout; fetching the stream (HTTP, RTSP, a file) is the command's job, so any camera or server works that a command can read.
+
+```paneld
+source front_door {
+    run    = curl -sN --fail -u "cam:{{ secrets.cam }}" http://10.0.0.20:8080/front
+    stream = true
+    parse  = mjpeg
+    active = visible
+}
+
+page door { video { source = front_door; fit = cover } }
+```
+
+| Key | Type | Default | Notes |
+| --- | --- | --- | --- |
+| `parse` | `mjpeg`, `raw` | | `mjpeg`: JPEG pictures one after another; whatever is between them is skipped, so a multipart MJPEG-over-HTTP stream as `curl -sN` prints it works, as does `ffmpeg ... -f mjpeg -`. `raw`: frames of `width` x `height` pixels in `format`, back to back (`ffmpeg ... -f rawvideo -`) |
+| `stream` / `poll` | | | One of them. `stream = true`: one long-running command, restarted with backoff when it ends. `poll = <interval>`: the command runs again every interval and its last picture counts (a camera's snapshot URL) |
+| `active` | `visible` | required | The command runs only while a page with a `video` block (or an expression) that shows it is on screen and the screen is awake; it is stopped when that page goes, and its memory freed. An alert or an action reading it does not keep it running |
+| `width`, `height` | int, 1 to 8192 | | `raw` only, required; at most the image limit (twice the screen's pixels, at most 1 Mi) |
+| `format` | `rgb565le`, `rgb24`, `bgr24`, `rgba`, `bgra`, `rgb0`, `bgr0`, `gray` | | `raw` only, required; ffmpeg's `-pix_fmt` names |
+| `fps` | int, 1 to 60 | | The most pictures a second decoded. Without it, as many as the screen draws (`screen:fps`), or one a second while no `video` block shows the source |
+| `timeout` | duration | stream 10s, poll `app:timeout` | A stream that sends no picture for this long is stopped and started again (with backoff); a poll run is stopped after it |
+| `run`, `env`, `cwd` | | | As for any source. A camera on another host: `run = ssh <host> ffmpeg ...` (a `remote_kind` member cannot be a video source) |
+
+`value` and `history` are refused. `sources.<name>.value` is `{width, height}`, the size of the pictures as they come; `ok` turns true with the first picture decoded and false (with the reason in `error`) when the command cannot start or exits, sends nothing for `timeout`, or sends pictures that do not decode (three in a row). While no page shows it, and until its first picture after that, `ok` is false with an empty `error` (connecting). An `action` cannot `refresh` a video source and an alert cannot take it as `from`.
+
+Pictures:
+
+- JPEG: 8-bit baseline or progressive (at most 64 scans), up to 16 Mi pixels (4096x4096) and 4 MiB a picture. 12-bit, lossless, arithmetic-coded, CMYK and cut pictures are dropped. Each is decoded at the smallest of 1/8, 1/4, 1/2 or full size that still covers the block, then fitted to it, so a 720p camera in a 400x240 block costs about half its full decode (entropy decoding does not scale). Send pictures at about the size they are shown: a camera's second, smaller stream is the cheapest.
+- Only the newest picture counts: one that arrives while the last is still being decoded replaces it, and the decoder keeps pace with what the screen draws. The same picture sent again (servers that repeat their last frame every second) is not decoded again.
+- On a Pi 3B+, a 640x480 stream at 15 pictures a second in a 400x240 block uses about a quarter of one core; full screen (800x480) about 40%.
+
+Examples (`run`):
+
+| Camera or server | Command | `parse` |
+| --- | --- | --- |
+| MJPEG over HTTP (mjpeg-streamer, mjpg-streamer, ustreamer, motion, go2rtc, Frigate, ESP32-CAM) | `curl -sN --fail http://host:8080/stream` | `mjpeg` |
+| A snapshot URL, with `poll = 2s` | `curl -s --fail http://cam/snapshot.jpg` | `mjpeg` |
+| RTSP (H.264 / H.265), to JPEG | `ffmpeg -loglevel error -rtsp_transport tcp -i rtsp://cam/sub -vf fps=10,scale=640:-2 -q:v 6 -f mjpeg -` | `mjpeg` |
+| RTSP on the Pi's hardware decoder, to raw | `ffmpeg -loglevel error -c:v h264_v4l2m2m -rtsp_transport tcp -i rtsp://cam/sub -vf scale=400:240 -pix_fmt bgr0 -f rawvideo -` | `raw`, `width = 400`, `height = 240`, `format = bgr0` |
+| A camera on another host, over ssh | `ssh nas ffmpeg ... -f mjpeg -` | `mjpeg` |
 
 ## 5. Actions
 
@@ -294,6 +338,7 @@ Layout blocks are transparent and borderless: only a `background`, `border` or t
 | `text` | `value` (string, expr), `align` (`left`, `center`, `right`), `overflow` (`wrap` default, `clip`, `dots`: cut with `...`, on one line unless a `height` is set (on the node, a style or a component call); `scroll`: scrolls to and fro). All but `wrap` need a `width`. A `scroll` text that does not fit keeps the screen redrawing while it is shown, which costs CPU; the panel is otherwise asleep when idle |
 | `icon` | `name` (built-in icon or theme icon, expr), `size` (px, expr; default the theme's `font` size), `color` (default the text color). A built-in is a glyph of the compiled Montserrat font nearest to `size` (12, 14, 16, 20, 24, 32); above 32 the 32 px glyph is scaled up, to at most 128. With the theme's `icons` set to a folder (relative to the config folder, or to the theme folder for a theme folder's `theme.conf`), `<folder>/<name>.png` replaces the built-in of that name or adds a new one: sized to `size` x `size`, tinted with `color`; decoded once and kept at that size (up to 1 MiB of them, past that read as a plain `image`). A literal name found in neither is a check error when no folder is set; at render an unknown name draws nothing (logged once) |
 | `image` | `src` (path to a PNG, expr; relative to the config folder, or in a theme folder's component to the theme folder and inside it), `fit` (`contain`, `cover`, `fill`, `none`), `recolor` (color) |
+| `video` | `source` (a video source, section 4.1: its name, or an expression giving it, such as a component's `source` param), `fit` (`contain` default, `cover`, `fill`, `none`). Fills its parent unless `width` / `height` are set. Shows the source's newest picture; nothing (its own `background`) before the first one, and the last one while the source is down: test `sources.<name>.ok` to show something else. Pictures are fitted to its size off the UI thread; blocks of other sizes drawn at the same time from one source share one decode, each scaled by LVGL (a block on a page kept off screen has no say). While a block is not drawn (`visible = false`, scrolled away, on a page kept off screen), its source's pictures are decoded one a second, for `ok` and the size |
 | `rect` | none beyond the common ones: a shape |
 | `arc` | `value`, `min` = 0, `max` = 100 (expr), `start` = 135, `end` = 45 (degrees: 0 at 3 o'clock, clockwise, so the default leaves the gap at the bottom; a span of 360, e.g. `0` to `360`, is a full circle), `thickness` (px, at least 1), `track` (color; default the theme's `track` token when it has one, else its `muted`, faint), `rounded` (bool, default false), `color` (the value; default the theme's `accent`). For display: no knob, and a press never changes the value |
 | `bar` | `value`, `min` = 0, `max` = 100 (expr), `direction` (`horizontal` default, `vertical`: fills from the bottom), `track` (color; default as on `arc`), `color` (the value; default the theme's `accent`) |

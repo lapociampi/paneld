@@ -901,7 +901,7 @@ thread_local! {
 
 /// The most pixels a PNG may have to be drawn: twice the screen's (at
 /// least 800x480's), and no more than the decoded-image cache holds.
-fn image_pixel_cap() -> u64 {
+pub(crate) fn image_pixel_cap() -> u64 {
     let screen = unsafe {
         let d = sys::lv_display_get_default();
         (sys::lv_display_get_horizontal_resolution(d) as u64) * (sys::lv_display_get_vertical_resolution(d) as u64)
@@ -2310,6 +2310,26 @@ impl<'ui> Obj<'ui> {
             sys::lv_obj_add_event_cb(raw, Some(no_drag), code, std::ptr::null_mut());
         }
         Obj { raw, _ui: PhantomData }
+    }
+
+    /// A `video` block (ADR 0026): an image with no picture until its
+    /// source's first frame ([`crate::video`] shows them).
+    pub fn new_video(&self) -> Obj<'ui> {
+        let raw = unsafe { sys::lv_image_create(self.raw) };
+        assert!(!raw.is_null());
+        crate::video::init(raw);
+        Obj { raw, _ui: PhantomData }
+    }
+
+    /// Show source `source`'s frames here (an object from
+    /// [`Self::new_video`]), fitted `fit`.
+    pub fn set_video(&self, source: &str, fit: crate::video::Fit) {
+        crate::video::attach(self.raw, source, fit);
+    }
+
+    /// Show no source here any more.
+    pub fn clear_video(&self) {
+        crate::video::detach(self.raw);
     }
 
     /// A built-in spinning indicator; no value, just animates.
@@ -5729,8 +5749,8 @@ pub fn match_scroll(fresh: &Obj<'_>) {
 }
 
 /// The areas (x1, y1, x2, y2) under `root` that never hold still: a
-/// spinner, a scrolling label, a keypad's blinking cursor. `paneld shot
-/// --verify` leaves them out.
+/// spinner, a scrolling label, a keypad's blinking cursor, a video
+/// block. `paneld shot --verify` leaves them out.
 pub fn restless_areas(root: &Obj<'_>) -> Vec<(i32, i32, i32, i32)> {
     fn walk(obj: *mut sys::lv_obj_t, out: &mut Vec<(i32, i32, i32, i32)>) {
         let o = Obj::from_raw(obj);
@@ -5740,8 +5760,10 @@ pub fn restless_areas(root: &Obj<'_>) -> Vec<(i32, i32, i32, i32)> {
         }
         let class = o.class_name();
         unsafe {
+            // A video block shows the newest picture of a live source.
             let restless = class == "spinner"
                 || class == "textarea"
+                || crate::video::source_of(obj).is_some()
                 || (class == "label"
                     && matches!(
                         sys::lv_label_get_long_mode(obj),
@@ -6001,7 +6023,10 @@ fn dump_obj(obj: *mut sys::lv_obj_t, depth: usize, root: bool, moving: bool, out
             }
             "image" => {
                 let src = sys::lv_image_get_src(obj);
-                if !src.is_null() && sys::lv_image_src_get_type(src) == sys::lv_image_src_t_LV_IMAGE_SRC_FILE {
+                if let Some(source) = crate::video::source_of(obj) {
+                    // Its frames come from the source, not a render.
+                    let _ = write!(rest, " video={source:?}");
+                } else if !src.is_null() && sys::lv_image_src_get_type(src) == sys::lv_image_src_t_LV_IMAGE_SRC_FILE {
                     let _ = write!(rest, " src={:?}", std::ffi::CStr::from_ptr(src.cast()).to_string_lossy());
                 } else {
                     let _ = write!(rest, " src={}", !src.is_null());

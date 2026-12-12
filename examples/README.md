@@ -23,12 +23,13 @@ The homelab, smart home and stream deck configs read demo data from their `demo/
 
 ## Smart home
 
-[`smart-home/`](smart-home/): a wall panel with the time, weather, scenes, lights, heating and solar power. Shows a light theme with a large clock (`now`), toggles and a slider bound to `var`s, a thermostat on an `arc`, bar charts, night settings, and a ready `remote_kind` for Home Assistant's REST API (`HA_TOKEN` from the environment).
+[`smart-home/`](smart-home/): a wall panel with the time, weather, scenes, lights, heating, solar power and the front door camera. Shows a light theme with a large clock (`now`), toggles and a slider bound to `var`s, a thermostat on an `arc`, bar charts, night settings, a ready `remote_kind` for Home Assistant's REST API (`HA_TOKEN` from the environment), and a `video` block fed by a camera source that runs only while its page is shown (the demo loops pictures from `demo/door/`; the real commands for Home Assistant's camera stream, an MJPEG server and an RTSP camera are above the source).
 
 | | |
 | --- | --- |
 | ![Home](../docs/images/smart-home-home.png) | ![Lights](../docs/images/smart-home-lights.png) |
 | ![Heating](../docs/images/smart-home-climate.png) | ![Energy](../docs/images/smart-home-energy.png) |
+| ![Front door camera](../docs/images/smart-home-door.png) | |
 
 ## System monitor
 

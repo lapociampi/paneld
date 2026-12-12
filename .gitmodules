@@ -5,3 +5,6 @@
 [submodule "vendor/libdrm"]
 	path = vendor/libdrm
 	url = https://gitlab.freedesktop.org/mesa/drm.git
+[submodule "vendor/libjpeg-turbo"]
+	path = vendor/libjpeg-turbo
+	url = https://github.com/libjpeg-turbo/libjpeg-turbo.git

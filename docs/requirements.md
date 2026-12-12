@@ -97,6 +97,7 @@ Sources are commands. Components and alerts bind to a source and optionally a fi
 | poll | every N seconds, and when its page opens | a temperature, a speed, a list of VMs |
 | stream | long-running, restarted if it exits; each stdout line is one event | `curl -sN <ntfy>/topic/json`, `journalctl -f -o json` |
 | on demand | when a button or page asks | a connectivity test, a QR code |
+| video | while a page shows it; its output is JPEG or raw frames ([ADR 0026](decisions/0026-video.md)) | `curl -sN <camera>/stream`, `ffmpeg -i rtsp://... -f mjpeg -` |
 
 - Per source the program keeps the last value, its time and whether the last run failed. Stale and failed values are shown as such.
 - Polled values keep a short in-memory history for small charts (for example the last hour). Longer history comes from a source that returns a series. There is no database.

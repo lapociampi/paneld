@@ -49,7 +49,7 @@ cp packaging/paneld.service LICENSE "$dir/"
 sed "s/VERSION/$version/g; s/TARGET/$target/" packaging/INSTALL.md > "$dir/INSTALL.md"
 
 # C code: LVGL with the libraries it builds in (QR code generator,
-# LodePNG, stb_truetype for TinyTTF), and libdrm, whose MIT terms
+# LodePNG, stb_truetype for TinyTTF), libjpeg-turbo, and libdrm, whose MIT terms
 # are in its source headers (the files with other holders included).
 cp vendor/lvgl/LICENCE.txt "$lic/lvgl.txt"
 cp vendor/lvgl/src/libs/qrcode/LICENSE.txt "$lic/qrcodegen.txt"
@@ -64,6 +64,11 @@ for f in vendor/libdrm/xf86drm.h vendor/libdrm/xf86drmMode.c vendor/libdrm/inclu
 done > "$lic/libdrm.txt"
 grep -q "Precision Insight" "$lic/libdrm.txt" && grep -q "Tungsten Graphics" "$lic/libdrm.txt" \
     && grep -q "Intel Corporation" "$lic/libdrm.txt" || { echo "$0: a libdrm notice is missing" >&2; exit 1; }
+
+# libjpeg-turbo's decoder (video): LICENSE.md (which names the zlib
+# License of its SIMD code) and the IJG License in README.ijg. The IJG
+# statement it asks for is in INSTALL.md and README.md.
+{ cat vendor/libjpeg-turbo/LICENSE.md; printf '\n\n'; cat vendor/libjpeg-turbo/README.ijg; } > "$lic/libjpeg-turbo.txt"
 
 # Fonts: the five TTF families, and Font Awesome inside LVGL's built-in
 # Montserrat bitmap fonts.

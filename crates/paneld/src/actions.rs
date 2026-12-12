@@ -710,6 +710,11 @@ fn run_call(wctx: &WorkerCtx, call: Call, def: ActionDef, key: String) {
                 );
                 continue;
             };
+            // A video source runs only while a page shows it.
+            if crate::video::is_video(block) {
+                eprintln!("paneld: action `{name}`: refresh `{src_name}`: a video source is not refreshed");
+                continue;
+            }
             let started = std::time::Instant::now();
             let run = crate::sources::Run::start(src_name, Some(&wctx.source_tx));
             let resolved = crate::sources::resolve_one(

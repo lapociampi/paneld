@@ -519,6 +519,37 @@ fn the_screen_dims_at_night_sleeps_when_idle_and_wakes_for_a_critical_alert() {
 }
 
 #[test]
+fn a_video_source_runs_only_while_its_page_is_shown() {
+    // ADR 0026: a camera's command starts with the page that shows it
+    // and is stopped when another page is shown.
+    let dir = tmp("video");
+    std::fs::copy(concat!(env!("CARGO_MANIFEST_DIR"), "/../paneld-ui/tests/red.jpg"), dir.join("f.jpg")).unwrap();
+    let starts = dir.join("starts");
+    let d = Daemon::start(
+        &dir,
+        &format!(
+            "source cam {{\n stream = true\n parse = mjpeg\n active = visible\n\
+              run = sh -c 'echo x >> \"$$0\"; while true; do cat f.jpg; sleep 0.2; done' {}\n}}\n\
+             page home {{ nav = 1; video {{ source = cam; width = 100; height = 100 }} }}\n\
+             page other {{ nav = 2; text {{ value = elsewhere }} }}\n",
+            starts.display()
+        ),
+    );
+    let started = || std::fs::read_to_string(&starts).unwrap_or_default().lines().count();
+    d.wait_for("sources.cam.value.width", "64");
+    d.wait_for("sources.cam.running", "true");
+    assert_eq!(started(), 1);
+    d.ok(&["goto", "other"]);
+    d.wait_for("sources.cam.running", "false");
+    std::thread::sleep(Duration::from_millis(1500));
+    assert_eq!(started(), 1, "ran while its page was hidden");
+    d.ok(&["goto", "home"]);
+    d.wait_for("sources.cam.running", "true");
+    assert_eq!(started(), 2);
+    d.wait_for("sources.cam.ok", "true");
+}
+
+#[test]
 fn a_visible_only_source_polls_while_its_page_is_on_screen() {
     let dir = tmp("visible");
     let count = |name: &str| dir.join(name);

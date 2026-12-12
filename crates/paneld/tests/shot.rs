@@ -4353,3 +4353,136 @@ fn an_age_drawn_on_ago_steps_compares_as_a_fresh_render() {
     .unwrap();
     shot(&conf, &["--verify", "--wait", "1500", "--wait", "1500", "--wait", "1500"]);
 }
+
+/// A solid-colored JPEG (`ffmpeg -f lavfi -i color=c=red`), 64x48.
+fn red_jpeg() -> Vec<u8> {
+    std::fs::read(concat!(env!("CARGO_MANIFEST_DIR"), "/../paneld-ui/tests/red.jpg")).unwrap()
+}
+
+#[test]
+fn a_video_block_shows_its_sources_frames() {
+    // ADR 0026: MJPEG over HTTP as `curl -sN` prints it, from a file;
+    // the block shows the picture fitted, the text its size.
+    let d = tmp("video");
+    let j = red_jpeg();
+    let mut body = Vec::new();
+    for _ in 0..3 {
+        body.extend_from_slice(b"--b\r\nContent-Type: image/jpeg\r\n\r\n");
+        body.extend_from_slice(&j);
+        body.extend_from_slice(b"\r\n");
+    }
+    std::fs::write(d.join("cam.mjpeg"), &body).unwrap();
+    let conf = d.join("p.conf");
+    std::fs::write(
+        &conf,
+        "source cam {\n run = /bin/sh -c 'cat cam.mjpeg; sleep 30'\n stream = true\n parse = mjpeg\n active = visible\n}\n\
+         page home { column {\n\
+             text { value = {{ sources.cam.ok ? string(sources.cam.value.width) + 'x' + string(sources.cam.value.height) : 'none' }} }\n\
+             video { source = cam\n width = 200\n height = 150 }\n\
+         } }\n",
+    )
+    .unwrap();
+    let img = shot(&conf, &["--size", "320x240", "--wait", "1500", "--verify"]);
+    // The 4:3 picture fills its 200x150 block.
+    let red = |p: [u8; 3]| p[0] > 200 && p[1] < 60 && p[2] < 60;
+    let n = (0..img.h).flat_map(|y| (0..img.w).map(move |x| (x, y))).filter(|&(x, y)| red(img.px(x, y))).count();
+    assert!((200 * 150 * 8 / 10..=200 * 150).contains(&n), "{n} red pixels");
+}
+
+#[test]
+fn a_video_block_laid_out_as_its_frame_comes_does_not_panic() {
+    // Setting a block's picture lays out the whole screen at once
+    // (contain, cover), so a block just built on the new page got its
+    // SIZE_CHANGED while the shown blocks were borrowed: a panic on the
+    // Pi, switching pages while a kept page's block took a frame. Timing
+    // bound; debug builds also assert no picture is set while borrowed.
+    let d = tmp("video-relayout");
+    let conf = d.join("p.conf");
+    std::fs::write(
+        &conf,
+        format!(
+            "source cam {{\n run = /bin/sh -c 'while true; do cat {}; sleep 0.01; done'\n stream = true\n parse = mjpeg\n active = visible\n}}\n\
+             page a {{ nav = 1\n stack {{\n width = 100%\n grow = 1\n video {{ source = cam; fit = contain }} }} }}\n\
+             page b {{ nav = 2\n stack {{\n width = 100%\n grow = 1\n video {{ source = cam; fit = cover }} }} }}\n\
+             page c {{ nav = 3\n row {{\n video {{ source = cam; fit = cover; width = 200; height = 120 }}\n text {{ value = tile }} }} }}\n",
+            concat!(env!("CARGO_MANIFEST_DIR"), "/../../vendor/libjpeg-turbo/testimages/testorig.jpg")
+        ),
+    )
+    .unwrap();
+    let mut steps = vec!["--size", "320x240", "--wait", "1000"];
+    for _ in 0..8 {
+        steps.extend(["--goto", "b", "--wait", "40", "--goto", "c", "--wait", "40", "--goto", "a", "--wait", "40"]);
+    }
+    let img = shot(&conf, &steps);
+    let red = |p: [u8; 3]| p[0] > 200 && p[1] < 60 && p[2] < 60;
+    assert!(img.any(red), "the picture is shown");
+}
+
+#[test]
+fn a_video_block_without_frames_draws_nothing() {
+    // A source that never sends a picture: no picture, no error.
+    let d = tmp("video-none");
+    let conf = d.join("p.conf");
+    std::fs::write(
+        &conf,
+        "source cam {\n run = /bin/sh -c 'echo nope >&2; exit 3'\n stream = true\n parse = mjpeg\n active = visible\n}\n\
+         page home { video { source = cam\n width = 100\n height = 100\n background = #00ff00 } }\n",
+    )
+    .unwrap();
+    let img = shot(&conf, &["--size", "320x240", "--wait", "300"]);
+    assert!(img.any(|p| close(p, [0, 255, 0], 8)), "the block's own background is shown");
+}
+
+fn fixture(name: &str) -> String {
+    format!("{}/../paneld-ui/tests/{name}", env!("CARGO_MANIFEST_DIR"))
+}
+
+#[test]
+fn verify_holds_with_a_live_stream_and_a_source_that_turns_empty() {
+    // A stream whose picture keeps changing is restless to `--verify`;
+    // a block whose source turns empty shows nothing, as a fresh one.
+    let d = tmp("video-live");
+    let conf = d.join("p.conf");
+    std::fs::write(
+        &conf,
+        format!(
+            "var cam: string = \"cam\"\n\
+             source cam {{\n run = /bin/sh -c 'while true; do cat {}; sleep 0.1; cat {}; sleep 0.1; done'\n stream = true\n parse = mjpeg\n active = visible\n}}\n\
+             page main {{ column {{\n\
+                 button {{ width = 200; height = 60; label = off; on_tap {{ set {{ cam = \"\" }} }} }}\n\
+                 video {{ source = {{{{ vars.cam }}}}; width = 300; height = 200 }}\n\
+             }} }}\n",
+            fixture("red.jpg"),
+            fixture("gray.jpg")
+        ),
+    )
+    .unwrap();
+    shot(&conf, &["--wait", "1500", "--verify"]);
+    let img = shot(&conf, &["--wait", "800", "--tap", "130,113", "--wait", "500", "--verify"]);
+    let red = |p: [u8; 3]| p[0] > 200 && p[1] < 60 && p[2] < 60;
+    assert!(!img.any(red), "the old camera is still shown");
+}
+
+#[test]
+fn a_source_shown_only_by_an_undrawn_block_still_comes_back() {
+    // The block is hidden, so nothing draws its pictures; the stream
+    // fails once and comes back: `ok` must follow.
+    let d = tmp("video-hidden");
+    let mark = d.join("mark");
+    let conf = d.join("p.conf");
+    std::fs::write(
+        &conf,
+        format!(
+            "source cam {{\n run = /bin/sh -c 'cat {}; if [ -e {m} ]; then sleep 30; else touch {m}; sleep 0.3; fi'\n stream = true\n parse = mjpeg\n active = visible\n}}\n\
+             page main {{ column {{\n\
+                 rect {{ width = 40; height = 40; background = {{{{ sources.cam.ok ? '#00ff00' : '#ff00ff' }}}} }}\n\
+                 video {{ source = cam; visible = false; width = 300; height = 200 }}\n\
+             }} }}\n",
+            fixture("red.jpg"),
+            m = mark.display()
+        ),
+    )
+    .unwrap();
+    let img = shot(&conf, &["--wait", "4000"]);
+    assert!(img.any(|p| close(p, [0, 255, 0], 8)), "ok did not come back");
+}

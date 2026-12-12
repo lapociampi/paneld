@@ -27,8 +27,9 @@ Idle means asleep: with nothing changing, paneld waits in `poll` and wakes about
 
 ## What it does
 
-- **Pages from building blocks**: text, icons, buttons, toggles, sliders, selects, arcs, bars, charts, images, QR codes, keypads, laid out with rows, columns, grids and stacks. Your own components on top.
+- **Pages from building blocks**: text, icons, buttons, toggles, sliders, selects, arcs, bars, charts, images, live video, QR codes, keypads, laid out with rows, columns, grids and stacks. Your own components on top.
 - **Live data**: sources poll a command (or stream its output line by line) and parse text, numbers, JSON or lines. History is kept for charts.
+- **Cameras**: a source can read JPEG or raw frames from a command (`curl` on an MJPEG stream, `ffmpeg` on RTSP) and a `video` block shows them, decoded with libjpeg-turbo, only while the page is on screen.
 - **Actions**: buttons run commands with typed, validated parameters, behind a PIN or a confirmation if you want, with busy, done and failed feedback.
 - **Remotes**: describe a machine or service once (`via = ssh`, `http`, `socket`) and use it as `nas.temp` or `nas.reboot` on any page; values are quoted for you.
 - **Alerts and reminders**: conditions or events raise a banner, with acknowledge, snooze and history.
@@ -69,7 +70,7 @@ Four complete configs live in [`examples/`](examples/). Each brings its own them
 | | |
 | --- | --- |
 | [**Homelab rack**](examples/homelab/): services at a glance, VMs you start and stop behind a PIN, storage pools, a latency chart, alerts. Its theme replaces the frame with a side bar. | ![Homelab overview](docs/images/homelab-overview.png) |
-| [**Smart home**](examples/smart-home/): clock and weather, scenes, lights, a thermostat and the day's solar power, on a warm light theme. Comes with a `remote_kind` for Home Assistant's REST API. | ![Smart home](docs/images/smart-home-home.png) |
+| [**Smart home**](examples/smart-home/): clock and weather, scenes, lights, a thermostat and the day's solar power, on a warm light theme. A front door camera page, and a `remote_kind` for Home Assistant's REST API. | ![Smart home](docs/images/smart-home-home.png) |
 | [**System monitor**](examples/system/): the machine paneld runs on, from `/proc`: gauges, charts with history, top processes. Real data, nothing to set up. | ![System monitor](docs/images/system-overview.png) |
 | [**Stream deck**](examples/stream-deck/): a control surface beside a streaming PC: OBS scenes, go live and record, a mixer, music and macro keys, with glows, gradients and animations drawn natively, no browser. OBS over its WebSocket, the PC over `ssh`. | ![Stream deck](docs/images/stream-deck-live.png) |
 
@@ -139,4 +140,4 @@ paneld is in daily use. The config schema is at v1 and may still change before a
 
 paneld is licensed under the [MIT license](LICENSE).
 
-It bundles [LVGL](https://github.com/lvgl/lvgl) (MIT) with its QR code generator (MIT), LodePNG (zlib), stb_truetype (MIT) and the Font Awesome icons in its built-in fonts (OFL), [libdrm](https://gitlab.freedesktop.org/mesa/drm) (MIT), musl, the Rust standard library and a few Rust crates (MIT, Apache-2.0, BSD-3-Clause; the release archives carry every license in `licenses/`), and five font families under the [SIL Open Font License](crates/paneld-ui/fonts/): Roboto, Open Sans, Noto Sans, Montserrat and Inter, cut down to Latin-1 (see [their README](crates/paneld-ui/fonts/README.md)).
+It bundles [LVGL](https://github.com/lvgl/lvgl) (MIT) with its QR code generator (MIT), LodePNG (zlib), stb_truetype (MIT) and the Font Awesome icons in its built-in fonts (OFL), [libdrm](https://gitlab.freedesktop.org/mesa/drm) (MIT), [libjpeg-turbo](https://libjpeg-turbo.org)'s decoder (IJG, zlib; this software is based in part on the work of the Independent JPEG Group), musl, the Rust standard library and a few Rust crates (MIT, Apache-2.0, BSD-3-Clause; the release archives carry every license in `licenses/`), and five font families under the [SIL Open Font License](crates/paneld-ui/fonts/): Roboto, Open Sans, Noto Sans, Montserrat and Inter, cut down to Latin-1 (see [their README](crates/paneld-ui/fonts/README.md)).

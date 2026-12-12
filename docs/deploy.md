@@ -2,7 +2,7 @@
 title: "Deploy"
 description: "Cross-compile paneld for an arm64 Linux board and run it as a systemd service."
 date: 2026-10-30
-updated: 2026-12-11
+updated: 2026-12-12
 tags: [paneld, deploy, pi, systemd]
 series: paneld
 order: 7
@@ -52,6 +52,8 @@ cargo zigbuild --config .cargo/musl-static.toml \
 
 - **Vendored** (default; static, nothing to install on the Pi): `vendor/libdrm` is a submodule at `libdrm-2.4.134`, fetched by `git submodule update --init --recursive`. `lvgl-sys` compiles libdrm's core into the binary (about 80 KB). Set `PANELD_LIBDRM_SRC` to use another checkout.
 - **System**: a cross-sysroot with libdrm's headers and library (e.g. a Pi root tarball under `--sysroot`). The default zig toolchain has neither.
+
+libjpeg-turbo's decoder (for `video` blocks) is always built from `vendor/libjpeg-turbo`, a submodule at `3.2.1`, with Neon on arm64 (about 220 KB of the binary). It needs `zig cc` or GCC 12 or later.
 
 The binary ends up at `target/aarch64-unknown-linux-musl/release/paneld`.
 
@@ -227,6 +229,8 @@ remote_kind linux {
   | `px` | Pixels redrawn (384000 is all of 800x480) |
 
   And one line per page rebuild, `perf build page=<page> same=<true: a value change, false: navigation> us=<time to build it> ctx= clear= render= [parse= eval= clone= props= font=] tr= at=`: building the context, clearing the old page, rendering the new one (inside it, as `us/count`: parsing `{{ }}` bodies, evaluating them, copying a component call's own properties onto its root (component params and `repeat` items open a scope over the context, nothing is copied), applying node and style properties (includes their evaluation), setting fonts), starting the transition; `at` is the end, on the frame lines' clock. One `perf event at=` line per UI event (a tap) taken from the queue.
+
+  Each `video` source adds one line every 5 s while its frames come, `perf video name= in= taken= same= decoded= decode_ms= fit_ms= size=`: frames a second received, taken by the decoder (the rest dropped: the screen draws slower), skipped as the same bytes as the last, and decoded; the mean decode and fit times; and the picture's size, decoded and as shown (`640x480->464x348`). On the Pi a 640x480 camera frame decodes in about 5 ms and is fitted in 3 to 7.
 
   A value change updates the page in place instead: one line per update, `perf update page= us= ctx= walk= [...] visited= reapplied= redrawn= restructured= held= made= changes= at=`: the context, the walk over the page's nodes (the same fine slots), the nodes looked at, set up again and restyled, the subtrees built again and `repeat`s whose items changed (built in place: the rest of the page kept), whether something under a finger waits for the release (done then), objects made (0: every object kept), and what changed (`sources.cpu.value`, `vars.mode`, `alerts.count`, `now:minute`, `ago`, `call:<action>`). When an update cannot be done in place, `perf rebuild page= why= changes=` says why (`no such page`, `no page drawn`, `another page`, or a table that does not match the page: a bug, which verify reports) and a `perf build` line follows. Going back to a page kept in the cache (`app:page_cache`) updates it instead of building it: `perf cached page= us= ctx= clear= update= [...] Done { visited, reapplied, redrawn, restructured, held } tr= at=` (`Nothing`: nothing it reads changed); `perf rebuild page= why= cached=true` when it could not be (it is built then). `PANELD_UPDATES=0` builds the page on every change, as before, to compare the two. `PANELD_VERIFY_UPDATES=1` (on in every test) builds each updated page afresh on a scratch screen and compares the two object trees; a difference is logged with the node's place and the process exits 3.
 - Memory: on DRM, LVGL draws into a one-frame shadow buffer (1.5 MB at 800x480) that is copied into the panel's buffers. It counts toward RSS.

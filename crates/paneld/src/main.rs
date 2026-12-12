@@ -12,6 +12,7 @@ mod alerts;
 mod clock;
 mod ctl;
 mod display;
+mod frames;
 mod history;
 mod pin;
 mod png;
@@ -24,6 +25,7 @@ mod sources;
 mod state;
 mod themes;
 mod tz;
+mod video;
 mod vars;
 mod visible;
 
@@ -420,6 +422,8 @@ fn run_daemon(config: PathBuf) -> ExitCode {
         }
 
         process(&mut live, &screen);
+        // ADR 0026: the newest frame of each video block shown.
+        paneld_ui::video::pump();
         pump.step();
     }
 
@@ -2512,6 +2516,7 @@ fn run_shot(o: ShotOpts) -> ExitCode {
         for _ in 0..ms.div_ceil(20).max(1) {
             ui.advance(20);
             process(live, &screen);
+            paneld_ui::video::pump();
             std::thread::sleep(std::time::Duration::from_millis(20));
         }
     };
@@ -2530,6 +2535,7 @@ fn run_shot(o: ShotOpts) -> ExitCode {
             // shows the same second (not one that turned meanwhile).
             clock::freeze(Some(clock::unix_now()));
             process(live, &screen);
+            paneld_ui::video::pump();
             verified = verify_picture(&ui, mem, live, &screen);
             clock::freeze(None);
         }

@@ -20,6 +20,9 @@ struct State {
     pages: BTreeMap<String, BTreeSet<String>>,
     /// Read by alerts: always shown.
     always: BTreeSet<String>,
+    /// Video sources (ADR 0026): shown only by the page on screen, awake;
+    /// an alert reading one does not keep a camera running.
+    video: BTreeSet<String>,
     /// The page on screen; `None` before the first one is drawn.
     shown: Option<String>,
     asleep: bool,
@@ -74,9 +77,18 @@ pub fn wait(until: Instant, seen: u64) {
 /// `device1.temp`.
 pub fn install(doc: &Document, remotes: &BTreeMap<String, Vec<String>>) {
     let (pages, always) = analyse(doc, remotes);
+    let video = doc
+        .items
+        .iter()
+        .filter_map(|it| match it {
+            Item::Block(b) if crate::video::is_video(b) => b.name.as_ref().map(|n| n.text.clone()),
+            _ => None,
+        })
+        .collect();
     with(|s| {
         s.pages = pages;
         s.always = always;
+        s.video = video;
     });
     notify();
 }
@@ -99,8 +111,12 @@ pub fn set_asleep(asleep: bool) {
 /// everything is), and the generation to [`wait`] on.
 pub fn is_shown(name: &str) -> (bool, u64) {
     with(|s| {
-        let shown = if s.always.contains(name) || s.always.contains(ALL) {
+        let video = s.video.contains(name);
+        let shown = if !video && (s.always.contains(name) || s.always.contains(ALL)) {
             true
+        } else if video && s.shown.is_none() {
+            // A camera waits for the first page.
+            false
         } else {
             match &s.shown {
                 None => true,
@@ -226,7 +242,38 @@ fn walk<'a>(
             }
             Item::Block(b) => {
                 walk(&b.items, components, remotes, path, out);
+                // A `video` block shows the source it names (ADR 0026).
+                if b.kind.text == "video" {
+                    if let Some(name) = literal(b, "source") {
+                        out.insert(name.to_string());
+                    } else if !source_param(b, path.last().and_then(|c| components.get(c))) {
+                        // Computed (`{{ vars.cam }}`, a repeat's item):
+                        // any source may be the one shown.
+                        out.insert(ALL.to_string());
+                    }
+                }
                 if let Some(c) = components.get(b.kind.text.as_str()) {
+                    // A source passed by name to a `source` param is
+                    // shown (a component's `video { source = {{ cam }} }`);
+                    // to one that shows video, a computed one (a repeat's
+                    // `{{ item }}`) may be any source.
+                    let shows_video = has_video(&c.items);
+                    for it in &c.items {
+                        let Item::Param(p) = it else { continue };
+                        if p.ty.text != "source" {
+                            continue;
+                        }
+                        let given = arg(b, &p.name.text).or_else(|| p.default.as_ref().map(|d| d.text.trim()));
+                        match given {
+                            Some(v) if !v.contains("{{") && !v.is_empty() => {
+                                out.insert(v.to_string());
+                            }
+                            Some(v) if shows_video && !passes_source_param(v, path.last().and_then(|n| components.get(n))) => {
+                                out.insert(ALL.to_string());
+                            }
+                            _ => {}
+                        }
+                    }
                     if !path.contains(&b.kind.text.as_str()) {
                         path.push(&b.kind.text);
                         walk(&c.items, components, remotes, path, out);
@@ -246,6 +293,52 @@ fn walk<'a>(
             Item::Var(_) => {}
         }
     }
+}
+
+/// `b`'s `source` is `{{ p }}` for a `source` param `p` of the
+/// component `comp` it is in: the callers name the source.
+fn source_param(b: &Block, comp: Option<&&Block>) -> bool {
+    arg(b, "source").is_some_and(|v| passes_source_param(v, comp))
+}
+
+/// `v` is `{{ p }}` for a `source` param `p` of `comp`.
+fn passes_source_param(v: &str, comp: Option<&&Block>) -> bool {
+    let Some(comp) = comp else { return false };
+    let Some(inner) = v.strip_prefix("{{").and_then(|v| v.strip_suffix("}}")).map(str::trim) else { return false };
+    comp.items.iter().any(|it| matches!(it, Item::Param(p) if p.name.text == inner && p.ty.text == "source"))
+}
+
+/// The value written for key `key` in `b`, as written.
+fn arg<'a>(b: &'a Block, key: &str) -> Option<&'a str> {
+    b.items.iter().rev().find_map(|it| match it {
+        Item::Assign(a) if matches!(&a.target, paneld_config::parse::AssignTarget::Simple { key: k } if k.text == key) => {
+            Some(a.value.text.trim())
+        }
+        _ => None,
+    })
+}
+
+/// A `video` block anywhere under `items`.
+fn has_video(items: &[Item]) -> bool {
+    items.iter().any(|it| match it {
+        Item::Block(b) => b.kind.text == "video" || has_video(&b.items),
+        Item::Repeat(r) => has_video(&r.items),
+        _ => false,
+    })
+}
+
+/// The literal (not `{{ }}`) value of key `key` written in `b`.
+fn literal<'a>(b: &'a Block, key: &str) -> Option<&'a str> {
+    b.items.iter().rev().find_map(|it| match it {
+        Item::Assign(a) => match &a.target {
+            paneld_config::parse::AssignTarget::Simple { key: k } if k.text == key => {
+                let v = a.value.text.trim();
+                (!v.contains("{{") && !v.is_empty()).then_some(v)
+            }
+            _ => None,
+        },
+        _ => None,
+    })
 }
 
 fn value_refs(v: &RawValue, remotes: &BTreeMap<String, Vec<String>>, out: &mut BTreeSet<String>) {
@@ -354,6 +447,35 @@ mod tests {
         assert_eq!(pages["e"], set(&["*", "clock"]));
         // A kind alert: only the member it reads, `self.temp`.
         assert_eq!(always, set(&["d1.temp", "log", "temp", "units", "vm"]));
+    }
+
+    #[test]
+    fn video_blocks_show_their_source() {
+        let d = doc(
+            "component cam_tile { param cam: source\n video { source = {{ cam }} } }\n\
+             page a { video { source = front } }\n\
+             page b { cam_tile { cam = back } }\n\
+             page c { video { source = {{ vars.which }} } }\n",
+        );
+        let (pages, _) = analyse(&d, &remotes(&[]));
+        assert_eq!(pages["a"], set(&["front"]));
+        assert_eq!(pages["b"], set(&["back"]));
+        assert_eq!(pages["c"], set(&["*"]));
+        let d = doc(
+            "component cam_tile { param cam: source = side\n video { source = {{ cam }} } }\n\
+             component pair { param c: source\n cam_tile { cam = {{ c }} } }\n\
+             component stat { param s: source\n text { value = x } }\n\
+             page a { repeat c in {{ vars.cams }} { cam_tile { cam = {{ c }} } } }\n\
+             page b { pair { c = gate } }\n\
+             page c { cam_tile { } }\n\
+             page d { stat { s = {{ vars.s }} } }\n",
+        );
+        let (pages, _) = analyse(&d, &remotes(&[]));
+        assert!(pages["a"].contains("*"), "a repeat may show any camera");
+        assert_eq!(pages["b"], set(&["gate"]));
+        assert_eq!(pages["c"], set(&["side"]));
+        // A component without video: as before.
+        assert!(pages["d"].is_empty());
     }
 
     #[test]

@@ -18,6 +18,8 @@
 
 pub mod cache;
 pub mod expr;
+pub mod jpeg;
+pub mod video;
 pub mod perf;
 pub mod motion;
 pub mod nodes;

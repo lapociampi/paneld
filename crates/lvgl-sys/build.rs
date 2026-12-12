@@ -5,6 +5,7 @@
 //! Layout:
 //!   vendor/lvgl/            vendored release/v9.6 (git submodule)
 //!   vendor/libdrm/          libdrm 2.4.134 (git submodule), for `drm`
+//!   vendor/libjpeg-turbo/   libjpeg-turbo 3.2.1 (git submodule), video
 //!   crates/lvgl-sys/
 //!     include/lv_conf.h     paneld's build configuration
 //!     wrapper.h             bindgen entry point
@@ -58,6 +59,7 @@ fn main() {
         _ => None,
     };
 
+    compile_libjpeg(&manifest_dir, &workspace_root.join("vendor/libjpeg-turbo"));
     compile_lvgl(&manifest_dir, &lvgl_dir, sdl, drm, libdrm_inc.as_deref());
     generate_bindings(&manifest_dir, &lvgl_dir, sdl, drm);
     link_runtime_libs(sdl, drm && libdrm_inc.is_none());
@@ -102,6 +104,134 @@ fn compile_libdrm(src: &Path) -> Vec<PathBuf> {
     }
     build.compile("drm");
     inc
+}
+
+/// Compile libjpeg-turbo's decompressor (ADR 0026) and paneld's layer
+/// over it (`csrc/paneld_jpeg.c`) into a static library, with the
+/// headers its CMake build would generate. Decoding only: no
+/// compressor, no TurboJPEG API, no arithmetic coding, 8-bit only (the
+/// 12- and 16-bit init functions `jdmaster.c` links to are stubs).
+/// aarch64 gets the Neon SIMD (C intrinsics).
+fn compile_libjpeg(manifest_dir: &Path, src: &Path) {
+    if !src.join("src/jpeglib.h").exists() {
+        panic!(
+            "vendor/libjpeg-turbo is missing. Run `git submodule update --init \
+             --recursive` from the workspace root."
+        );
+    }
+    let cmake = std::fs::read_to_string(src.join("CMakeLists.txt")).expect("libjpeg-turbo CMakeLists.txt");
+    println!("cargo:rerun-if-changed={}", src.join("CMakeLists.txt").display());
+    // `set(VERSION 3.2.1)`, `set(COPYRIGHT_YEAR "1991-2026")`.
+    let cmake_set = |key: &str| -> String {
+        let at = cmake.find(&format!("set({key} ")).unwrap_or_else(|| panic!("libjpeg-turbo: no set({key})"));
+        let rest = &cmake[at + key.len() + 5..];
+        rest[..rest.find(')').unwrap()].trim().trim_matches('"').to_string()
+    };
+    let version = cmake_set("VERSION");
+    let years = cmake_set("COPYRIGHT_YEAR");
+    let number = {
+        let p: Vec<u32> = version.split('.').map(|s| s.parse().unwrap_or(0)).collect();
+        p.first().copied().unwrap_or(0) * 1_000_000 + p.get(1).copied().unwrap_or(0) * 1000 + p.get(2).copied().unwrap_or(0)
+    };
+
+    let arch = env::var("CARGO_CFG_TARGET_ARCH").unwrap();
+    let pointer = env::var("CARGO_CFG_TARGET_POINTER_WIDTH").unwrap();
+    let neon = arch == "aarch64";
+    let out = PathBuf::from(env::var("OUT_DIR").unwrap()).join("libjpeg-turbo");
+    std::fs::create_dir_all(&out).unwrap();
+    let simd = if neon { "#define WITH_SIMD 1\n" } else { "" };
+    std::fs::write(
+        out.join("jconfig.h"),
+        format!(
+            "#define JPEG_LIB_VERSION 62\n#define LIBJPEG_TURBO_VERSION {version}\n\
+             #define LIBJPEG_TURBO_VERSION_NUMBER {number}\n#define MEM_SRCDST_SUPPORTED 1\n{simd}\
+             #ifndef BITS_IN_JSAMPLE\n#define BITS_IN_JSAMPLE 8\n#endif\n"
+        ),
+    )
+    .unwrap();
+    std::fs::write(
+        out.join("jconfigint.h"),
+        format!(
+            "#define BUILD \"paneld\"\n#define HIDDEN __attribute__((visibility(\"hidden\")))\n#undef inline\n\
+             #define INLINE __inline__ __attribute__((always_inline))\n#define THREAD_LOCAL __thread\n\
+             #define PACKAGE_NAME \"libjpeg-turbo\"\n#define VERSION \"{version}\"\n#define SIZEOF_SIZE_T {}\n\
+             #define HAVE_BUILTIN_CTZL\n\
+             #if defined(__has_attribute)\n#if __has_attribute(fallthrough)\n#define FALLTHROUGH __attribute__((fallthrough));\n\
+             #else\n#define FALLTHROUGH\n#endif\n#else\n#define FALLTHROUGH\n#endif\n\
+             #ifndef BITS_IN_JSAMPLE\n#define BITS_IN_JSAMPLE 8\n#endif\n\
+             #undef C_ARITH_CODING_SUPPORTED\n#undef D_ARITH_CODING_SUPPORTED\n#undef WITH_SIMD\n\
+             #if BITS_IN_JSAMPLE == 8\n{simd}#define SIMD_ARCHITECTURE {}\n#endif\n",
+            pointer.parse::<u32>().unwrap() / 8,
+            if neon { "ARM64" } else { "NONE" },
+        ),
+    )
+    .unwrap();
+    let jversion = std::fs::read_to_string(src.join("src/jversion.h.in")).expect("jversion.h.in");
+    std::fs::write(out.join("jversion.h"), jversion.replace("@COPYRIGHT_YEAR@", &years)).unwrap();
+    if neon {
+        let compat = std::fs::read_to_string(src.join("simd/arm/neon-compat.h.in")).expect("neon-compat.h.in");
+        // clang (zig cc) has all three; so does GCC 12 and later. An
+        // older GCC lacks some and the Neon files would not compile.
+        let compat = compat
+            .replace("#cmakedefine HAVE_VLD1_S16_X3", "#define HAVE_VLD1_S16_X3")
+            .replace("#cmakedefine HAVE_VLD1_U16_X2", "#define HAVE_VLD1_U16_X2")
+            .replace("#cmakedefine HAVE_VLD1Q_U8_X4", "#define HAVE_VLD1Q_U8_X4");
+        std::fs::write(out.join("neon-compat.h"), compat).unwrap();
+    }
+
+    let mut build = cc::Build::new();
+    build
+        .flag_if_supported("-std=gnu11")
+        .flag_if_supported("-Wno-unused-parameter")
+        .flag_if_supported("-Wno-sign-compare")
+        .flag_if_supported("-Wno-implicit-fallthrough")
+        .flag_if_supported("-Wno-shift-negative-value")
+        .flag_if_supported("-fvisibility=hidden")
+        // `JPEGMEM` / `JSIMD_FORCE*` in the daemon's environment must
+        // not change how it decodes.
+        .define("NO_GETENV", None)
+        .include(&out)
+        .include(src.join("src"))
+        .include(manifest_dir.join("include"));
+    // Shared by every precision.
+    let mut files: Vec<String> = [
+        "jcomapi", "jdapimin", "jdatasrc", "jdhuff", "jdinput", "jdlhuff", "jdmarker", "jdmaster", "jdphuff",
+        "jerror", "jmemmgr", "jmemnobs",
+    ]
+    .iter()
+    .map(|f| format!("src/{f}.c"))
+    .collect();
+    // The 8-bit build of each through `src/wrapper/<file>-8.c`; the
+    // 12- and 16-bit ones are stubs that refuse (`csrc/paneld_jpeg_stubs.c`).
+    for f in [
+        "jdapistd", "jdcoefct", "jdcolor", "jddctmgr", "jddiffct", "jdlossls", "jdmainct", "jdmerge", "jdpostct",
+        "jdsample", "jidctflt", "jidctfst", "jidctint", "jidctred", "jquant1", "jquant2", "jutils",
+    ] {
+        files.push(format!("src/wrapper/{f}-8.c"));
+    }
+    if neon {
+        build.include(src.join("simd"));
+        // `jsimd.c` dispatches the encoder's routines too, so all of
+        // them link (the linker drops what nothing calls).
+        for f in [
+            "arm/jccolor-neon.c", "arm/jcgray-neon.c", "arm/aarch64/jchuff-neon.c", "arm/jcphuff-neon.c",
+            "arm/jcsample-neon.c", "arm/jdcolor-neon.c", "arm/jdmerge-neon.c", "arm/jdsample-neon.c",
+            "arm/jfdctfst-neon.c", "arm/jfdctint-neon.c", "arm/jidctfst-neon.c", "arm/jidctint-neon.c",
+            "arm/jidctred-neon.c", "arm/jquanti-neon.c", "arm/aarch64/jsimdcpu.c", "jsimd.c",
+        ] {
+            files.push(format!("simd/{f}"));
+        }
+    }
+    for f in &files {
+        build.file(src.join(f));
+        println!("cargo:rerun-if-changed={}", src.join(f).display());
+    }
+    build.file(manifest_dir.join("csrc/paneld_jpeg.c"));
+    build.file(manifest_dir.join("csrc/paneld_jpeg_stubs.c"));
+    println!("cargo:rerun-if-changed=csrc/paneld_jpeg.c");
+    println!("cargo:rerun-if-changed=csrc/paneld_jpeg_stubs.c");
+    println!("cargo:rerun-if-changed=include/paneld_jpeg.h");
+    build.compile("paneld_jpeg");
 }
 
 /// What libdrm's `gen_table_fourcc.py` makes of `drm_fourcc.h`: the
@@ -259,6 +389,10 @@ fn generate_bindings(manifest_dir: &Path, lvgl_dir: &Path, sdl: bool, drm: bool)
         .allowlist_var("LV_.*")
         .allowlist_var("_LV_.*")
         .allowlist_var("lv_font_.*")
+        // The JPEG layer (ADR 0026).
+        .allowlist_function("paneld_jpeg_.*")
+        .allowlist_type("paneld_jpeg")
+        .allowlist_var("PANELD_JPEG_.*")
         // Widget classes the UI tells apart (where a state style goes).
         .allowlist_var("lv_(roller|dropdown|buttonmatrix)_class")
         .size_t_is_usize(true)

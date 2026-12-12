@@ -292,6 +292,10 @@ const SECRET_SCHEMA: &BlockSchema = &BlockSchema {
     body_mode: BodyMode::Keyed,
 };
 
+/// The pixel layouts of a `parse = raw` source (ffmpeg's `-pix_fmt`
+/// names); `paneld_ui::video::RawFormat` reads the same.
+pub const VIDEO_RAW_FORMATS: &[&str] = &["rgb565le", "rgb24", "bgr24", "rgba", "bgra", "rgb0", "bgr0", "gray"];
+
 const SOURCE_SCHEMA: &BlockSchema = &BlockSchema {
     keys: &[
         KeyRule {
@@ -314,7 +318,33 @@ const SOURCE_SCHEMA: &BlockSchema = &BlockSchema {
         },
         KeyRule {
             name: "parse",
-            ty: ExpectedType::OneOf(&["text", "number", "json", "lines"]),
+            ty: ExpectedType::OneOf(&["text", "number", "json", "lines", "mjpeg", "raw"]),
+            required: false,
+            expr_ok: false,
+        },
+        // Video sources (ADR 0026): `parse = raw` frames, and the most
+        // frames a second decoded.
+        KeyRule {
+            name: "width",
+            ty: ExpectedType::PositiveInt,
+            required: false,
+            expr_ok: false,
+        },
+        KeyRule {
+            name: "height",
+            ty: ExpectedType::PositiveInt,
+            required: false,
+            expr_ok: false,
+        },
+        KeyRule {
+            name: "format",
+            ty: ExpectedType::OneOf(VIDEO_RAW_FORMATS),
+            required: false,
+            expr_ok: false,
+        },
+        KeyRule {
+            name: "fps",
+            ty: ExpectedType::PositiveInt,
             required: false,
             expr_ok: false,
         },
@@ -1066,6 +1096,24 @@ const UI_IMAGE: &UiNode = &UiNode {
     slot_only: false,
 };
 
+/// A video source's frames (ADR 0026). `source` is the source's name,
+/// or an expression giving it (a component's `source` param).
+const UI_VIDEO: &UiNode = &UiNode {
+    kind: "video",
+    keys: &[
+        KeyRule { name: "source", ty: ExpectedType::Ident, required: true, expr_ok: true },
+        KeyRule {
+            name: "fit",
+            ty: ExpectedType::OneOf(&["contain", "cover", "fill", "none"]),
+            required: false,
+            expr_ok: false,
+        },
+    ],
+    accepts_children: false,
+    nested_subblocks: &[],
+    slot_only: false,
+};
+
 const UI_RECT: &UiNode = &UiNode {
     kind: "rect",
     keys: &[],
@@ -1255,6 +1303,7 @@ fn ui_node_schema(kind: &str) -> Option<&'static UiNode> {
         "text" => UI_TEXT,
         "icon" => UI_ICON,
         "image" => UI_IMAGE,
+        "video" => UI_VIDEO,
         "rect" => UI_RECT,
         "arc" => UI_ARC,
         "bar" => UI_BAR,
@@ -1664,6 +1713,7 @@ fn check_inner(doc: &Document, source: &SourceMap) -> Vec<Diagnostic> {
     check_override_targets(doc, &mut diags);
     check_reminder_schedules(doc, &mut diags);
     check_reserved_bindings(&doc.items, &mut diags);
+    check_video(doc, &mut diags);
 
     // Phase 10: parse every `{{ ... }}` fragment as CEL, surface parse
     // errors, and cross-reference `sources.<name>` against the collected
@@ -1674,6 +1724,125 @@ fn check_inner(doc: &Document, source: &SourceMap) -> Vec<Diagnostic> {
     scope::check_scopes(&applied, &names, &mut diags);
 
     diags
+}
+
+/// The value of key `k` written in `b` (the last one), with its span.
+fn last_assign<'a>(b: &'a Block, k: &str) -> Option<&'a Assign> {
+    b.items.iter().rev().find_map(|it| match it {
+        Item::Assign(a) if matches!(&a.target, AssignTarget::Simple { key } if key.text == k) => Some(a),
+        _ => None,
+    })
+}
+
+/// True for a source block with `parse = mjpeg` or `parse = raw`.
+pub(crate) fn is_video_source(b: &Block) -> bool {
+    b.kind.text == "source" && last_assign(b, "parse").is_some_and(|a| matches!(a.value.text.trim(), "mjpeg" | "raw"))
+}
+
+/// Video sources and `video` blocks (ADR 0026): what a frame source
+/// needs and refuses, and that a `video` block names one.
+fn check_video(doc: &Document, diags: &mut Vec<Diagnostic>) {
+    let mut video_sources = std::collections::HashSet::new();
+    let mut other_sources = std::collections::HashSet::new();
+    for item in &doc.items {
+        let Item::Block(b) = item else { continue };
+        if b.kind.text != "source" {
+            continue;
+        }
+        let Some(name) = &b.name else { continue };
+        let video_keys = ["width", "height", "format", "fps"];
+        if !is_video_source(b) {
+            other_sources.insert(name.text.as_str());
+            for k in video_keys {
+                if let Some(a) = last_assign(b, k) {
+                    diags.push(Diagnostic::new(a.span, format!("`{k}` is for a video source (`parse = mjpeg` or `raw`)")));
+                }
+            }
+            continue;
+        }
+        video_sources.insert(name.text.as_str());
+        let raw = last_assign(b, "parse").is_some_and(|a| a.value.text.trim() == "raw");
+        let stream = last_assign(b, "stream").is_some_and(|a| a.value.text.trim() == "true");
+        let poll = last_assign(b, "poll");
+        if stream == poll.is_some() {
+            let span = poll.map_or(name.span, |p| p.span);
+            diags.push(Diagnostic::new(span, "a video source needs `stream = true` or `poll`, not both"));
+        }
+        if !last_assign(b, "active").is_some_and(|a| a.value.text.trim() == "visible") {
+            diags.push(Diagnostic::new(
+                name.span,
+                format!("video source `{}` needs `active = visible`: it runs only while a page shows it", name.text),
+            ));
+        }
+        for k in ["value", "history"] {
+            if let Some(a) = last_assign(b, k) {
+                diags.push(Diagnostic::new(a.span, format!("a video source has no `{k}`: its value is the picture size")));
+            }
+        }
+        for k in ["width", "height", "format"] {
+            match last_assign(b, k) {
+                Some(a) if !raw => diags.push(Diagnostic::new(a.span, format!("`{k}` is for `parse = raw`"))),
+                None if raw => diags.push(Diagnostic::new(name.span, format!("`parse = raw` needs `{k}`"))),
+                _ => {}
+            }
+        }
+        for (k, max) in [("width", 8192), ("height", 8192), ("fps", 60)] {
+            if let Some(a) = last_assign(b, k) {
+                if a.value.text.trim().parse::<u32>().is_ok_and(|v| v > max) {
+                    diags.push(Diagnostic::new(a.value.span, format!("`{k}` is at most {max}")));
+                }
+            }
+        }
+        if raw {
+            let dim = |k: &str| last_assign(b, k).and_then(|a| a.value.text.trim().parse::<u64>().ok());
+            if let (Some(w), Some(h)) = (dim("width"), dim("height")) {
+                let cap = crate::paint::max_image_pixels(DISPLAY_PIXELS.with(|d| d.get()));
+                if w * h > cap {
+                    diags.push(Diagnostic::new(
+                        name.span,
+                        format!("a {w}x{h} frame is larger than this screen can show (at most {cap} pixels)"),
+                    ));
+                }
+            }
+        }
+    }
+    // Where a source name is written: `video { source = x }` must be a
+    // video source; `refresh` and `from` must not.
+    fn walk(items: &[Item], videos: &std::collections::HashSet<&str>, others: &std::collections::HashSet<&str>, kind: &str, diags: &mut Vec<Diagnostic>) {
+        for it in items {
+            match it {
+                Item::Assign(a) => {
+                    let AssignTarget::Simple { key } = &a.target else { continue };
+                    let v = a.value.text.trim();
+                    if v.contains("{{") {
+                        continue;
+                    }
+                    match (kind, key.text.as_str()) {
+                        ("video", "source") if others.contains(v) => diags.push(Diagnostic::new(
+                            a.value.span,
+                            format!("`{v}` is not a video source (`parse = mjpeg` or `raw`)"),
+                        )),
+                        ("action", "refresh") | ("alert", "from") => {
+                            for n in v.trim_start_matches('[').trim_end_matches(']').split(',') {
+                                let n = n.trim();
+                                if videos.contains(n) {
+                                    diags.push(Diagnostic::new(
+                                        a.value.span,
+                                        format!("`{n}` is a video source: it runs only while a page shows it"),
+                                    ));
+                                }
+                            }
+                        }
+                        _ => {}
+                    }
+                }
+                Item::Block(b) => walk(&b.items, videos, others, &b.kind.text, diags),
+                Item::Repeat(r) => walk(&r.items, videos, others, "repeat", diags),
+                _ => {}
+            }
+        }
+    }
+    walk(&doc.items, &video_sources, &other_sources, "", diags);
 }
 
 /// `kind[name]:key = value` overrides one property of an existing
@@ -3500,6 +3669,9 @@ fn validate_ui_block(
     if node.kind == "grid" {
         check_grid_cells(b, diags);
     }
+    if node.kind == "video" && last_assign(b, "source").is_none() {
+        diags.push(Diagnostic::new(b.kind.span, "`video` needs `source`: the video source it shows"));
+    }
 }
 
 /// The number of tracks a literal grid `columns` / `rows` makes (a
@@ -4412,6 +4584,7 @@ fn assign_ref_kind(parent_kind: &str, key: &str) -> Option<RefKind> {
         ("app", "start_page") => Some(RefKind::Page),
         ("security", "pin") => Some(RefKind::Secret),
         ("button", "action") => Some(RefKind::Action),
+        ("video", "source") => Some(RefKind::Source),
         _ => None,
     }
 }
@@ -4690,6 +4863,37 @@ mod tests {
             diags.iter().any(|m| m.contains(needle)),
             "no diagnostic contained `{needle}`; diags: {diags:?}"
         );
+    }
+
+    #[test]
+    fn video_sources_and_blocks() {
+        let ok = "source cam {\n run = curl -sN http://cam/stream\n stream = true\n parse = mjpeg\n active = visible\n fps = 10\n}\n\
+                  source snap {\n run = curl -s http://cam/snap.jpg\n poll = 2s\n parse = mjpeg\n active = visible\n}\n\
+                  source raw {\n run = ffmpeg -i x -f rawvideo -\n stream = true\n parse = raw\n width = 320\n height = 240\n format = bgr0\n active = visible\n}\n\
+                  component tile { param cam: source\n video { source = {{ cam }}\n fit = cover } }\n\
+                  page p { video { source = cam }\n tile { cam = snap }\n text { value = {{ sources.raw.value.width }} } }\n";
+        let d = check_text(ok);
+        assert!(d.is_empty(), "{d:?}");
+        let cases: &[(&str, &str)] = &[
+            ("source c {\n run = x\n parse = mjpeg\n active = visible\n}\n", "needs `stream = true` or `poll`"),
+            ("source c {\n run = x\n stream = true\n poll = 1s\n parse = mjpeg\n active = visible\n}\n", "not both"),
+            ("source c {\n run = x\n stream = true\n parse = mjpeg\n}\n", "needs `active = visible`"),
+            ("source c {\n run = x\n stream = true\n parse = mjpeg\n active = visible\n history = 1h\n}\n", "has no `history`"),
+            ("source c {\n run = x\n stream = true\n parse = mjpeg\n active = visible\n value = {{ out }}\n}\n", "has no `value`"),
+            ("source c {\n run = x\n stream = true\n parse = raw\n active = visible\n width = 2\n height = 2\n}\n", "`parse = raw` needs `format`"),
+            ("source c {\n run = x\n stream = true\n parse = mjpeg\n active = visible\n width = 2\n}\n", "`width` is for `parse = raw`"),
+            ("source c {\n run = x\n stream = true\n parse = raw\n active = visible\n width = 4000\n height = 4000\n format = gray\n}\n", "larger than this screen"),
+            ("source c {\n run = x\n stream = true\n parse = mjpeg\n active = visible\n fps = 90\n}\n", "`fps` is at most 60"),
+            ("source c {\n run = x\n stream = true\n parse = raw\n active = visible\n width = 2\n height = 2\n format = yuv420p\n}\n", "got `yuv420p`"),
+            ("source c {\n run = x\n fps = 5\n}\n", "`fps` is for a video source"),
+            ("source t { run = x }\npage p { video { source = t } }\n", "`t` is not a video source"),
+            ("page p { video { source = nope } }\n", "nope"),
+            ("page p { video { fit = cover } }\n", "source"),
+            ("source c {\n run = x\n stream = true\n parse = mjpeg\n active = visible\n}\naction a { refresh = c }\n", "`c` is a video source"),
+        ];
+        for (src, needle) in cases {
+            assert_msg(&check_text(src), needle);
+        }
     }
 
     /// Each misplaced or malformed item, and the message it gets.

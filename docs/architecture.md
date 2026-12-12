@@ -26,7 +26,7 @@ config files --> [config] --> [engine] --> resolved tree --> [ui] --> screen
 | config | Parses the hypr-style files ([Config format](config-format.md), hand-written parser, [ADR 0009](decisions/0009-config-parser.md)) with includes and `$vars`, checks them against the schema, reports errors with file and line, watches for changes. On an error, keeps the last good config. |
 | expr | Compiles CEL expressions once at load, evaluates them against the current values. |
 | runner | Runs commands: argv or `sh -c`, typed inputs as argv items or env vars, clean environment, timeout, output size limit, concurrency cap, secrets resolved and masked in logs ([ADR 0013](decisions/0013-command-runner.md)). |
-| sources | Poll, stream and on-demand sources on top of the runner; keeps last value, time, failure and a short history per source. |
+| sources | Poll, stream and on-demand sources on top of the runner; keeps last value, time, failure and a short history per source. Video sources split a command's output into JPEG or raw frames and decode the newest off the UI thread for `video` blocks ([ADR 0026](decisions/0026-video.md)). |
 | alerts | Maps events to alerts, keeps the active list and history, handles ack, snooze and reminders. |
 | state | One JSON file with acks, snoozes, reminder dates, alert history; written atomically, at most every 10 s to spare the SD card ([ADR 0014](decisions/0014-ctl-protocol-state-file.md)). |
 | engine | Expands components and `repeat`, evaluates bindings, produces the resolved tree, and re-evaluates only what depends on a changed value. |
@@ -38,6 +38,7 @@ config files --> [config] --> [engine] --> resolved tree --> [ui] --> screen
 
 - LVGL is single-threaded: one UI thread owns every LVGL object and runs the LVGL timer loop.
 - Everything else (sources, runner, alerts, file watching) runs off the UI thread and sends changes to it through a channel; the UI thread applies them between frames.
+- A video source's decoder hands each finished picture to the UI thread through a shared slot; the UI thread only points an image at it, and takes the next once the last is drawn ([ADR 0026](decisions/0026-video.md)).
 - Taps go back to the engine through a channel.
 - Plain threads and channels, no async runtime; the thread list is in [ADR 0010](decisions/0010-threads.md).
 
@@ -54,5 +55,5 @@ How a page changes after it is drawn ([ADR 0024](decisions/0024-in-place-updates
 
 ## Build
 
-- Cargo workspace; LVGL 9 (pinned release) compiled from source by the build script with our own `lv_conf.h`; bindings generated with bindgen in a `lvgl-sys` crate, safe layer in `ui` ([ADR 0011](decisions/0011-lvgl-bindings.md)). libdrm is built and linked statically the same way.
+- Cargo workspace; LVGL 9 (pinned release) compiled from source by the build script with our own `lv_conf.h`; bindings generated with bindgen in a `lvgl-sys` crate, safe layer in `ui` ([ADR 0011](decisions/0011-lvgl-bindings.md)). libdrm and libjpeg-turbo's decoder ([ADR 0026](decisions/0026-video.md)) are built and linked statically the same way.
 - Cross-compiled with `cargo-zigbuild` (or `cross`) for `aarch64-unknown-linux-musl` and `x86_64-unknown-linux-musl`.

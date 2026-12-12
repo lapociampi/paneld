@@ -140,7 +140,8 @@ pub fn resolve_all(
             // Stream sources are long-lived children started by
             // `spawn_pollers`; resolving them as a one-shot would just
             // time out and log a spurious error on every reload.
-            Item::Block(b) if b.kind.text == "source" && !is_stream(b) => {
+            // Video sources run only for the blocks that show them.
+            Item::Block(b) if b.kind.text == "source" && !is_stream(b) && !crate::video::is_video(b) => {
                 b.name.as_ref().map(|n| (n.text.as_str(), b))
             }
             _ => None,
@@ -255,6 +256,24 @@ pub fn spawn_pollers(
         let Some(name) = &b.name else { continue };
         let streaming = is_stream(b);
 
+        if crate::video::is_video(b) {
+            // ADR 0026: frames for `video` blocks.
+            match crate::video::spec(b, app_defaults.timeout) {
+                Ok(spec) => crate::video::spawn(
+                    b.clone(),
+                    name.text.clone(),
+                    spec,
+                    tx.clone(),
+                    ctx.clone(),
+                    shutdown.clone(),
+                    stream_pgids.clone(),
+                    resolve_cwd(b, base_cwd),
+                ),
+                Err(e) => eprintln!("paneld: source `{}`: {e}; not run", name.text),
+            }
+            continue;
+        }
+
         if streaming {
             // ADR 0013: stream source. Long-lived child whose stdout
             // feeds one event per line; restart with backoff on exit.
@@ -362,8 +381,10 @@ impl ShutdownHandle {
 
     pub fn stop(&self) {
         self.flag.store(true, Ordering::SeqCst);
-        // Pollers wait on the visibility signal: wake them to see it.
+        // Pollers wait on the visibility signal, video decoders on their
+        // slot: wake them to see it.
         crate::visible::notify();
+        paneld_ui::video::wake_all();
         let pgids = {
             let g = self.stream_pgids.lock().unwrap();
             g.clone()
@@ -946,7 +967,7 @@ fn find_raw<'a>(
 /// Collect every `env { KEY = value }` entry on this block. Returned
 /// tuples carry the key, the raw value text and its span so the
 /// caller can interpolate against its own ctx.
-fn collect_env(
+pub(crate) fn collect_env(
     node: &Block,
 ) -> Vec<(String, String, paneld_config::source::Span)> {
     let mut out = Vec::new();

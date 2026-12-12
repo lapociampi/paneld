@@ -736,7 +736,7 @@ thread_local! {
 /// The widget kinds (what is not a `slot` or a component call).
 const WIDGETS: &[&str] = &[
     "column", "row", "stack", "grid", "scroll", "text", "button", "icon", "rect", "bar", "arc", "line", "image", "chart", "spinner",
-    "qr", "toggle", "slider", "keypad", "select",
+    "qr", "toggle", "slider", "keypad", "select", "video",
 ];
 
 fn render_node(
@@ -1242,6 +1242,22 @@ fn build_widget(
             };
             if let Some((rgb, opa)) = resolve_text(node, "recolor", ctx).and_then(|c| color_of(&c, ctx)) {
                 obj.set_image_recolor(rgb, opa);
+            }
+            apply_props(node, ctx, sink, &obj);
+        }
+        "video" => {
+            // ADR 0026: frames come from the source's decoder, not
+            // from a render; a render only says which source and how.
+            let fit = find_simple(node, "fit").and_then(crate::video::Fit::parse).unwrap_or(crate::video::Fit::Contain);
+            let source = resolve_text(node, "source", ctx).unwrap_or_default();
+            let obj = nodes::made(parent, "video", 0, |p| p.new_video(), |_| {});
+            // Fills its parent unless `width` / `height` say otherwise
+            // (applied below): its frames are fitted to its size.
+            obj.set_size(Size::Percent(100), Size::Percent(100));
+            if source.trim().is_empty() {
+                obj.clear_video();
+            } else {
+                obj.set_video(source.trim(), fit);
             }
             apply_props(node, ctx, sink, &obj);
         }
