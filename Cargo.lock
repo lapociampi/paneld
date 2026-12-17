@@ -206,7 +206,7 @@ checksum = "f9f8bd3e56ce4dfc153cf470fffbfa98c7620958b312ca5c3a4b8d5181fd13c6"
 
 [[package]]
 name = "lvgl-sys"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "bindgen",
  "cc",
@@ -249,7 +249,7 @@ dependencies = [
 
 [[package]]
 name = "paneld"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "argon2",
  "nix",
@@ -259,14 +259,14 @@ dependencies = [
 
 [[package]]
 name = "paneld-config"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "regex-lite",
 ]
 
 [[package]]
 name = "paneld-ui"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "lvgl-sys",
  "paneld-config",
