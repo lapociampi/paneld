@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "site/src/styles/global.css"
+        ],
+        "createdAt": "2026-12-17T10:49:02.255Z",
+        "reason": "Claude triage: 3px inset bar marks highlighted config lines in code panels (editor-gutter style, added in 440285a), not a card accent"
+      }
+    ]
+  }
+}

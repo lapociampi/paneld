@@ -310,8 +310,8 @@ cargo run --release -- -c examples/homelab/paneld.conf`}</code></pre>
             </div>
           </div>
           <div class="card">
-            <p class="kind">{r.kind}</p>
             <h3 id={`${r.id}-title`}>{r.name}</h3>
+            <p class="kind">{r.kind}</p>
             <p class="intro">{r.intro}</p>
             <p class="hw"><strong>Hardware</strong> {r.hw}</p>
 
@@ -490,8 +490,8 @@ sudo systemctl enable --now paneld`}</code></pre>
   .photo { margin: 0; }
   .photo img { width: 100%; border-radius: var(--radius); box-shadow: var(--shadow); }
   .credit { margin-top: 10px; font-size: 0.875rem; color: var(--ink-2); }
-  .kind { font: 700 0.9375rem/1.2 var(--display); color: var(--ink-2); text-transform: uppercase; letter-spacing: 0.06em; }
-  .card h3 { margin-top: 6px; font-size: clamp(2rem, 3.6vw, 3rem); }
+  .card h3 { font-size: clamp(2rem, 3.6vw, 3rem); }
+  .kind { margin-top: 6px; font: 700 1.25rem/1.25 var(--display); color: var(--ink-2); }
   .intro { margin-top: 14px; font-size: 1.1875rem; }
   .hw { margin-top: 16px; padding: 10px 14px; background: var(--blush); border-radius: 8px; font-size: 1rem; }
   .hw strong { font-family: var(--display); margin-right: 6px; }
